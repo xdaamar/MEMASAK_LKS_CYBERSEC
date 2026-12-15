@@ -1,0 +1,18 @@
+{
+  "name": "belajar-memasak-lks-cyber",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dapur LKS — platform belajar 30 tantangan keamanan siber (BELAJAR_MEMASAK_LKS_CYBER)",
+  "scripts": {
+    "frontend:install": "npm --prefix frontend install",
+    "build": "npm --prefix frontend run build",
+    "dev": "npm --prefix frontend run dev",
+    "preview": "npm --prefix frontend run preview",
+    "test:ui": "node tests/ui/run_ui_tests.mjs",
+    "screenshots": "node tests/ui/capture_screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
