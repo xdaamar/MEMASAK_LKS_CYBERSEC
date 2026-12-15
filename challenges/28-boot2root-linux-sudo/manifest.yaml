@@ -37,7 +37,7 @@ tags:
 - sudo
 - privilege-escalation
 - simulasi
-safe_scope: Simulator Python offline deterministik di workspace lab; bukan VM dan tidak mengubah sudoers
+safe_scope: Simulasi offline dengan simulator Python deterministik di workspace lab; bukan VM dan tidak mengubah sudoers
   host. Panduan VM opsional tidak dijalankan platform.
 runtime:
   type: guided

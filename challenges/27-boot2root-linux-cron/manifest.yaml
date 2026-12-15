@@ -37,7 +37,7 @@ tags:
 - cron
 - privilege-escalation
 - simulasi
-safe_scope: Simulator Python offline deterministik di workspace lab; bukan VM dan tidak menyentuh sistem
+safe_scope: Simulasi offline dengan simulator Python deterministik di workspace lab; bukan VM dan tidak menyentuh sistem
   host. Panduan VM bersifat opsional dan tidak dijalankan platform.
 runtime:
   type: guided

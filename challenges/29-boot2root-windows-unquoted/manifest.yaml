@@ -37,7 +37,7 @@ tags:
 - service
 - unquoted-path
 - simulasi
-safe_scope: Simulator Python offline deterministik di workspace lab; bukan Windows dan tidak menjalankan
+safe_scope: Simulasi offline dengan simulator Python deterministik di workspace lab; bukan Windows dan tidak menjalankan
   perintah cmd.exe nyata. Panduan VM opsional tidak dijalankan platform.
 runtime:
   type: guided
