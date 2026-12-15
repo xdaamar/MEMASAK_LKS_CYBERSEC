@@ -1,0 +1,75 @@
+id: 04-ad-acl-posture
+day: 4
+slug: ad-acl-posture
+title: 'Postur Active Directory: ACL & Akun Layanan'
+subtitle: Temukan salah konfigurasi berisiko tinggi pada export AD sintetis.
+category: hardening
+domain: Active Directory
+difficulty: medium
+estimated_minutes: 40
+base_points: 200
+skills:
+- Audit Active Directory
+- Analisis ACL/DCSync
+- Hardening akun layanan
+prerequisites:
+- Konsep dasar AD (user, group, SPN, Kerberos)
+- Membaca JSON
+objectives:
+- Korelasikan data pengguna, grup, ACL, dan GPO untuk menilai delapan kontrol.
+- Kenali pola serangan Kerberoasting, AS-REP roasting, dan DCSync.
+success_criteria:
+- Flag LKS{...} dari empat kontrol non-compliant terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Gunakan password panjang acak (>=25 karakter) untuk akun layanan ber-SPN dan rotasi berkala.
+- Batasi hak DCSync hanya untuk Domain Admins dan akun DC resmi.
+- Hapus DontReqPreauth dan PasswordNotRequired dari akun yang tidak membutuhkannya.
+reflection_questions:
+- Apa hubungan antara SPN, password lemah, dan Kerberoasting?
+- Mengapa hak DCSync pada grup helpdesk sangat berbahaya dibanding hak baca biasa?
+tags:
+- active-directory
+- acl
+- dcsync
+- kerberos
+- hardening
+safe_scope: Analisis export JSON/teks offline yang seluruh domain dan akunnya sintetis (.invalid). Tidak
+  ada domain controller nyata.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - baseline.md
+  - users_export.json
+  - groups_export.json
+  - acls_export.json
+  - gpo_export.txt
+  - token_C01.txt
+  - token_C02.txt
+  - token_C03.txt
+  - token_C04.txt
+  - token_C05.txt
+  - token_C06.txt
+  - token_C07.txt
+  - token_C08.txt
+  notes: Export AD offline sintetis (domain lab.invalid). Evaluasi pengguna, grup, ACL, dan GPO terhadap
+    baseline C01–C08.
+flag:
+  format: LKS{...}
+  description: Gabungan fragmen token_Cxx.txt dari empat kontrol AD non-compliant, dibungkus LKS{...}.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

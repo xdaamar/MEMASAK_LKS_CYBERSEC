@@ -1,0 +1,17 @@
+challenge_id: 08-web-lfi-gateway
+hints:
+- level: 1
+  title: Lihat parameter
+  body: Endpoint /api/files?name=welcome.txt tampaknya menggabungkan nilai name ke direktori dokumen publik.
+    Coba traversal ../.
+  cost: 10
+- level: 2
+  title: Struktur direktori
+  body: 'Direktori data privat layanan berada di samping direktori publik: ../private/. Di dalamnya ada
+    secret/flag.txt.'
+  cost: 15
+- level: 3
+  title: Permintaan akhir
+  body: GET /api/files?name=../private/secret/flag.txt. Jika curl menormalkan URL, gunakan --path-as-is
+    (opsional untuk query string).
+  cost: 20

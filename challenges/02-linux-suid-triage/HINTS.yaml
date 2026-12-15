@@ -1,0 +1,17 @@
+challenge_id: 02-linux-suid-triage
+hints:
+- level: 1
+  title: Baca baseline dulu
+  body: Catat allowlist SUID dan aturan capability dari baseline.md. Tanpa itu kamu mudah menandai file
+    standar sebagai temuan.
+  cost: 10
+- level: 2
+  title: Ikuti kolom data
+  body: Periksa kolom mode, suid, dan capabilities per baris. File milik user di home dan skrip internal
+    root 0755 bisa jadi bukan temuan.
+  cost: 15
+- level: 3
+  title: Empat temuan
+  body: Cari binary non-allowlist ber-SUID, file backup world-writable di /etc, capability pada interpreter,
+    dan skrip world-writable. Gabungkan fragmen ID menaik.
+  cost: 20

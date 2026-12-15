@@ -1,0 +1,64 @@
+id: 17-forensics-web-log-timeline
+day: 17
+slug: forensics-web-log-timeline
+title: Timeline Log Web & Webshell
+subtitle: Pisahkan noise, temukan IP penyerang, dan rekonstruksi data di parameter request.
+category: forensics
+domain: Digital Forensics
+difficulty: easy
+estimated_minutes: 30
+base_points: 100
+skills:
+- Analisis access log
+- Rekonstruksi timeline
+- Decode base64
+prerequisites:
+- Membaca log web
+- Regex & Python
+objectives:
+- Identifikasi IP penyerang dari rangkaian request berbahaya pada access.log.
+- Ekstrak dan gabungkan data yang dieksfiltrasi melalui parameter request.
+success_criteria:
+- Flag LKS{...} hasil rekonstruksi parameter d terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Terapkan validasi upload (ekstensi, MIME, konten) dan simpan di luar webroot tanpa izin eksekusi.
+- Gunakan WAF/aturan log untuk mendeteksi akses webshell dan respons 200 mencurigakan.
+- Pisahkan logging ke server terpusat agar bukti tidak mudah dihapus penyerang.
+reflection_questions:
+- Bagaimana kamu memastikan IP mana yang benar-benar penyerang dan bukan noise?
+- Kenapa status 404 pada IP noise mengubah interpretasi bukti?
+tags:
+- forensics
+- weblog
+- webshell
+- timeline
+safe_scope: Analisis log sintetis offline. IP dalam log memakai rentang dokumentasi (203.0.113.0/24, 198.51.100.0/24)
+  dan bukan target nyata.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - access.log
+  - README_IR.txt
+  notes: Log akses web sintetis berisi lalu lintas normal, IP penyerang 203.0.113.77 dengan webshell,
+    dan noise IP lain dengan status 404.
+flag:
+  format: LKS{...}
+  description: Gabungan potongan base64url pada parameter d request /uploads/shell.php milik IP penyerang
+    (status 200), di-decode menjadi flag.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

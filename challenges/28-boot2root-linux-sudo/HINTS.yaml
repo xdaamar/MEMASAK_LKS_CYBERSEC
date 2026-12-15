@@ -1,0 +1,15 @@
+challenge_id: 28-boot2root-linux-sudo
+hints:
+- level: 1
+  title: Enumerasi sudo
+  body: Jalankan simulator, periksa identitas dan izin sudo dengan 'sudo -l'.
+  cost: 10
+- level: 2
+  title: Perhatikan pager
+  body: User player boleh menjalankan /usr/bin/less sebagai root tanpa password. Pager dapat membuka file
+    apa pun yang dapat dibaca root.
+  cost: 15
+- level: 3
+  title: Baca flag
+  body: Jalankan 'sudo less /root/flag.txt' di simulator untuk membaca flag.
+  cost: 20

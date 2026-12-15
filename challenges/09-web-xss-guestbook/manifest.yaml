@@ -1,0 +1,68 @@
+id: 09-web-xss-guestbook
+day: 9
+slug: web-xss-guestbook
+title: Stored XSS Buku Tamu & Admin Bot
+subtitle: Sisipkan skrip yang dieksekusi panel admin untuk mencuri cookie berisi flag.
+category: web
+domain: Offensive Web
+difficulty: medium
+estimated_minutes: 45
+base_points: 200
+skills:
+- Stored XSS
+- Cookie theft
+- Listener HTTP lokal
+- Pengujian admin bot
+prerequisites:
+- Dasar JavaScript & DOM
+- HTTP server sederhana di Python
+objectives:
+- Kirim konten HTML/JS ke buku tamu dan pahami bagaimana panel admin merendernya.
+- Siapkan listener lokal, jalankan admin bot, dan tangkap cookie berisi flag.
+success_criteria:
+- Flag LKS{...} dari cookie admin_flag yang tertangkap listener terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Lakukan output encoding sesuai konteks (HTML escaping) saat merender konten pengguna.
+- Setel cookie sesi admin dengan HttpOnly, Secure, dan SameSite.
+- Terapkan Content-Security-Policy ketat dan sanitasikan HTML dengan allowlist (mis. DOMPurify di klien,
+  Bleach di server).
+reflection_questions:
+- Mengapa flag di cookie admin dapat dicuri meski halaman /admin tidak menampilkan flag di teks?
+- Apa peran HttpOnly dan CSP dalam memitigasi XSS?
+tags:
+- web
+- xss
+- cookie
+- bot
+- flask
+safe_scope: Hanya layanan lab loopback dan admin bot bawaan platform. Listener hanya di 127.0.0.1; jangan
+  kirim payload ke situs atau orang lain.
+runtime:
+  type: service
+  isolation: Layanan Python/Flask bind 127.0.0.1 pada port dinamis; proses anak punya PGID sendiri.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: http
+  service: web_xss/server.py
+  health:
+    type: http
+    path: /healthz
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - README.txt
+  notes: Layanan buku tamu dengan panel /admin yang merender konten tanpa escaping. POST /api/report menjalankan
+    admin bot Chromium lokal (Playwright) yang membuka /admin.
+flag:
+  format: LKS{...}
+  description: Cookie admin_flag yang tidak HttpOnly, dikirim ke listener HTTP lokalmu saat admin bot
+    mengeksekusi payload XSS.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

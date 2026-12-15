@@ -1,0 +1,17 @@
+challenge_id: 25-misc-stego-png-zip
+hints:
+- level: 1
+  title: Bandingkan ukuran
+  body: PNG valid bisa dilihat normal, tetapi ukuran file mungkin lebih besar dari isi gambar. Periksa
+    data setelah penanda akhir PNG (IEND).
+  cost: 10
+- level: 2
+  title: Cari signature ZIP
+  body: Ada arsip ZIP tertanam setelah chunk IEND. Cari signature PK\x03\x04 dan ekstrak dengan tools
+    carving atau modul zipfile.
+  cost: 15
+- level: 3
+  title: Ekstraksi
+  body: Potong byte mulai offset PK\x03\x04 pertama setelah IEND ke berkas .zip sementara, buka dengan
+    zipfile/unzip, lalu baca secret/flag.txt.
+  cost: 20

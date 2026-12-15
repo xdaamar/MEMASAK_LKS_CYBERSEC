@@ -1,0 +1,17 @@
+challenge_id: 18-forensics-windows-artifacts
+hints:
+- level: 1
+  title: Fokus event 4688
+  body: Cari event ID 4688 dengan proses powershell.exe dan argumen -Enc. Riwayat interaktif mungkin tidak
+    memuat aktivitas berbahaya.
+  cost: 20
+- level: 2
+  title: Dua lapis encoding
+  body: Argumen -Enc adalah Base64 dari teks UTF-16LE. Decode base64 dulu, lalu decode bytes hasilnya
+    sebagai utf-16le (bukan utf-8).
+  cost: 30
+- level: 3
+  title: Dekode
+  body: Ambil string setelah -Enc pada CommandLine, base64.b64decode, lalu .decode('utf-16le'); skrip
+    PowerShell hasilnya memuat LKS{...}.
+  cost: 40

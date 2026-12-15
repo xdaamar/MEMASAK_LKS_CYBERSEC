@@ -1,0 +1,16 @@
+challenge_id: 06-web-sqli-login
+hints:
+- level: 1
+  title: Amati perilaku normal
+  body: Login dengan akun peserta berhasil. Perhatikan bahwa server kemungkinan menyusun query dengan
+    menggabungkan input pengguna.
+  cost: 10
+- level: 2
+  title: Pikirkan struktur query
+  body: Jika query berbentuk ... WHERE username = '<u>' AND password = '<p>', komentar SQL -- dapat memotong
+    bagian password.
+  cost: 15
+- level: 3
+  title: Payload klasik
+  body: 'Coba username admin'' -- - dengan password bebas melalui JSON. Pastikan Content-Type: application/json.'
+  cost: 20

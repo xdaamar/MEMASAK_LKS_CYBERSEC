@@ -1,0 +1,17 @@
+challenge_id: 04-ad-acl-posture
+hints:
+- level: 1
+  title: Petakan sumber bukti
+  body: Kontrol tentang akun ada di users_export.json; hak DCSync di acls_export.json; ukuran Domain Admins
+    di groups_export.json; SMB signing dan umur krbtgt di gpo_export.txt.
+  cost: 20
+- level: 2
+  title: Lihat flag risiko
+  body: Perhatikan kombinasi spn + password_never_expires + password_length pendek, hak Replicating Directory
+    Changes All di luar Domain Admins, serta atribut dont_req_preauth dan password_not_required.
+  cost: 30
+- level: 3
+  title: Empat temuan
+  body: Tiga di antaranya ada pada users_export.json (akun layanan, preauth, password not required) dan
+    satu di acls_export.json (grup helpdesk). Gunakan ID menaik.
+  cost: 40

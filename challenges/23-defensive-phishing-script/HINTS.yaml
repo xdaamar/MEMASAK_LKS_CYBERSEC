@@ -1,0 +1,16 @@
+challenge_id: 23-defensive-phishing-script
+hints:
+- level: 1
+  title: Indikator email
+  body: Perhatikan pengirim/domain, urgensi waktu, dan lampiran .js. Di lampiran, cari string hex panjang
+    yang tidak lazim.
+  cost: 10
+- level: 2
+  title: Pahami decoder
+  body: Variabel _0x4a berisi string hex, dan fungsi _dec mengubah setiap dua digit hex menjadi karakter.
+  cost: 15
+- level: 3
+  title: Decode
+  body: Ekstrak nilai _0x4a (regex [0-9a-f]+), ubah bytes.fromhex(...) lalu decode ASCII/UTF-8; hasilnya
+    flag.
+  cost: 20

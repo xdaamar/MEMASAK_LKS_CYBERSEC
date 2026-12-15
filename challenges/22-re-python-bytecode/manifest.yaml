@@ -1,0 +1,65 @@
+id: 22-re-python-bytecode
+day: 22
+slug: re-python-bytecode
+title: Reverse Engineering Bytecode Python
+subtitle: Bongkar verifier.pyc dan pulihkan kunci dari konstanta yang di-XOR 42.
+category: reverse_engineering
+domain: Reverse Engineering
+difficulty: medium
+estimated_minutes: 35
+base_points: 200
+skills:
+- Reverse engineering Python bytecode
+- Marshal/dis
+- Analisis XOR
+prerequisites:
+- Dasar Python
+- Modul dis/marshal
+objectives:
+- Muat dan inspeksi code object di balik verifier.pyc.
+- Pulihkan tuple target dan balikkan transformasi XOR untuk mendapatkan kunci.
+success_criteria:
+- Flag LKS{...} yang juga diterima sebagai input verifier.pyc terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Jangan mengandalkan kompilasi bytecode sebagai obfuscation; gunakan verifikasi kriptografis atau server-side
+  untuk rahasia.
+- Lindungi integritas dan sumber distribusi kode Python.
+- Anggap semua kode yang dikirim ke klien dapat dibaca.
+reflection_questions:
+- Mengapa .pyc bukan bentuk perlindungan kode?
+- Apa informasi yang bisa diekstrak dari co_consts dan dis.dis?
+tags:
+- re
+- python
+- bytecode
+- marshal
+safe_scope: Berkas bytecode sintetis offline. Menjalankannya hanya memeriksa input dan tidak mengakses
+  jaringan atau sistem.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - verifier.pyc
+  - README.txt
+  notes: Bytecode Python (.pyc) tanpa sumber. Fungsi check membandingkan (ord(ch) ^ 42) dengan tuple _T;
+    kunci akses yang valid adalah flag itu sendiri.
+flag:
+  format: LKS{...}
+  description: Kunci akses yang membuat verifier.pyc menerima input, yaitu flag LKS{...} hasil XOR 42
+    atas tuple _T.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

@@ -1,0 +1,67 @@
+id: 29-boot2root-windows-unquoted
+day: 29
+slug: boot2root-windows-unquoted
+title: 'Boot2Root Windows: Unquoted Service Path'
+subtitle: Simulasi offline eksploitasi path layanan tanpa kutip untuk membaca flag SYSTEM.
+category: boot2root
+domain: Boot2Root
+difficulty: medium
+estimated_minutes: 40
+base_points: 200
+skills:
+- Privilege escalation Windows
+- Analisis unquoted service path
+- Audit izin direktori
+prerequisites:
+- Konsep layanan Windows
+- Perintah cmd dasar (sc, icacls, copy, type)
+objectives:
+- Periksa konfigurasi layanan Windows di simulator dan kenali path tanpa tanda kutip.
+- Tempatkan payload di lokasi yang dipilih Windows dan picu layanan untuk membaca flag.
+success_criteria:
+- Flag LKS{...} dari C:\Temp\flag.txt di simulator terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Bungkus BINARY_PATH_NAME layanan dengan tanda kutip dan pastikan direktori induk hanya dapat ditulis
+  admin/SYSTEM.
+- Terapkan ACL ketat pada root drive dan folder Program Files; hapus hak tulis user biasa.
+- Audit layanan dengan path mengandung spasi menggunakan skrip/alat (mis. PowerUp) dan perbaiki konfigurasinya.
+reflection_questions:
+- Mengapa Windows mencoba C:\Program.exe sebelum path lengkap layanan?
+- Bagaimana prinsip direktori aman (secure directory) mencegah eskalasi ini?
+tags:
+- boot2root
+- windows
+- service
+- unquoted-path
+- simulasi
+safe_scope: Simulator Python offline deterministik di workspace lab; bukan Windows dan tidak menjalankan
+  perintah cmd.exe nyata. Panduan VM opsional tidak dijalankan platform.
+runtime:
+  type: guided
+  isolation: Simulator Python offline deterministik; tidak mengakses sistem nyata atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: true
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: boot2root_sim.py
+lab:
+  files:
+  - boot2root_sim.py
+  - README_GUIDED.md
+  - VM_GUIDE.md
+  notes: Simulasi offline jujur (bukan Windows nyata) dengan command prompt virtual. Layanan BackupSvc
+    memakai path tanpa kutip C:\Program Files\Backup Tool\backup.exe dan C:\ dapat ditulis user.
+flag:
+  format: LKS{...}
+  description: Isi C:\Windows\System32\flag.txt yang disalin ke C:\Temp\flag.txt ketika BackupSvc dijalankan
+    sebagai SYSTEM dengan payload di C:\Program.exe.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

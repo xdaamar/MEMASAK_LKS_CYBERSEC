@@ -1,0 +1,31 @@
+/* Lab 21 — Pemeriksa kode lisensi (di-strip; tabel target diobfuscate XOR 0x5A). */
+#include <stdio.h>
+#include <string.h>
+
+static const unsigned char enc[] = { __ENC__ };
+static const unsigned int enc_len = __LEN__;
+
+int main(int argc, char **argv) {
+    char buf[128] = {0};
+    if (argc > 1) {
+        strncpy(buf, argv[1], sizeof(buf) - 1);
+    } else {
+        printf("Kode lisensi: ");
+        if (!fgets(buf, sizeof(buf), stdin)) {
+            return 1;
+        }
+        buf[strcspn(buf, "\r\n")] = '\0';
+    }
+    if (strlen(buf) != enc_len) {
+        printf("Lisensi tidak valid.\n");
+        return 1;
+    }
+    for (unsigned int i = 0; i < enc_len; i++) {
+        if ((unsigned char)(buf[i] ^ 0x5A) != enc[i]) {
+            printf("Lisensi tidak valid.\n");
+            return 1;
+        }
+    }
+    printf("Lisensi valid. Selamat datang, teknisi.\n");
+    return 0;
+}

@@ -1,0 +1,65 @@
+id: 24-defensive-webshell-ir
+day: 24
+slug: defensive-webshell-ir
+title: 'Incident Response: Staging Data via Shell History'
+subtitle: Telusuri auth.log dan bash history akun layanan untuk merekonstruksi data yang di-staging.
+category: defensive
+domain: Defensive Operations
+difficulty: easy
+estimated_minutes: 30
+base_points: 100
+skills:
+- Incident response
+- Analisis auth.log
+- Rekonstruksi bukti
+prerequisites:
+- Dasar Linux logging
+- Base64
+objectives:
+- Identifikasi akun terkompromi dari auth.log dan tiket insiden.
+- Rekonstruksi data yang distaging dari riwayat shell akun tersebut.
+success_criteria:
+- Flag LKS{...} hasil rekonstruksi tiga potongan base64 terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Terapkan MFA/SSH key-only, nonaktifkan password login, dan batasi akun layanan dari login interaktif.
+- Terapkan prinsip least privilege untuk akun layanan backup dan monitoring perintah shell.
+- Aktifkan auditd/EDR dan pengiriman log ke SIEM; deteksi ekspor data bertahap ke /tmp.
+reflection_questions:
+- Mengapa akun layanan seharusnya tidak dipakai untuk login interaktif?
+- Kenapa penyerang memecah data menjadi beberapa perintah echo?
+tags:
+- defensive
+- ir
+- log-analysis
+- base64
+safe_scope: Analisis berkas IR sintetis offline. Alamat IP dalam log memakai rentang dokumentasi dan bukan
+  target nyata.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - auth.log
+  - bash_history_svc_backup.txt
+  - incident_ticket.md
+  notes: Berkas IR sintetis offline. History akun svc_backup memuat tiga perintah echo berisi potongan
+    base64 ke /tmp/.cache_update yang kemudian di-decode.
+flag:
+  format: LKS{...}
+  description: Gabungan potongan base64 pada perintah echo di bash_history_svc_backup.txt yang di-decode
+    menjadi flag.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

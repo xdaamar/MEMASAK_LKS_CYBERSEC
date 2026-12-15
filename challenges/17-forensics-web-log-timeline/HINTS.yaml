@@ -1,0 +1,17 @@
+challenge_id: 17-forensics-web-log-timeline
+hints:
+- level: 1
+  title: Ikuti alur penyerang
+  body: Log berisi lalu lintas normal dan satu IP yang mengunggah sesuatu lalu mengakses /uploads/shell.php.
+    Cari rangkaian POST upload.php diikuti akses shell.
+  cost: 10
+- level: 2
+  title: Hati-hati noise
+  body: IP 203.0.113.77 menonjol dengan request /uploads/shell.php?d=... berstatus 200. Ada IP lain dengan
+    ?d=decoy tetapi status 404—abaikan.
+  cost: 15
+- level: 3
+  title: Kumpulkan parameter d
+  body: Ambil nilai parameter d dari request /uploads/shell.php?d= milik 203.0.113.77 yang berstatus 200
+    sesuai urutan kemunculan, gabungkan, decode base64url, lalu ambil flag.
+  cost: 20

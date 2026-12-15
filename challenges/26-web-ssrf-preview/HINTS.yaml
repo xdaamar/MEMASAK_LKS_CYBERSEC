@@ -1,0 +1,17 @@
+challenge_id: 26-web-ssrf-preview
+hints:
+- level: 1
+  title: Bandingkan akses langsung
+  body: GET /internal/metadata langsung akan ditolak karena butuh header internal. Namun fetcher /api/fetch
+    menambahkan header tersebut secara otomatis.
+  cost: 20
+- level: 2
+  title: Loopback diizinkan
+  body: Fetcher hanya mengizinkan host loopback—dan layanan lab itu sendiri berjalan di 127.0.0.1 pada
+    port yang sama dengan target_url.
+  cost: 30
+- level: 3
+  title: Buat fetcher memanggil dirinya
+  body: POST /api/fetch dengan {"url":"http://127.0.0.1:<port>/internal/metadata"}. Respons body berisi
+    JSON dengan field secret_flag.
+  cost: 40

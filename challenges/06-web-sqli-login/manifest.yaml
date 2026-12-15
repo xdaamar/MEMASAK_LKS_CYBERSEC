@@ -1,0 +1,66 @@
+id: 06-web-sqli-login
+day: 6
+slug: web-sqli-login
+title: SQL Injection pada Login Internal
+subtitle: Bypass form login yang menyusun query secara langsung.
+category: web
+domain: Offensive Web
+difficulty: easy
+estimated_minutes: 30
+base_points: 100
+skills:
+- SQL injection
+- Manipulasi query login
+- Pengujian API
+prerequisites:
+- Dasar SQL
+- HTTP/curl
+objectives:
+- Kenali pola query login yang tidak memakai parameter terikat.
+- Buat klausa WHERE selalu benar sehingga autentikasi admin terlewati.
+success_criteria:
+- Flag LKS{...} dari catatan admin terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Gunakan prepared statement/parameter terikat untuk semua query.
+- Terapkan validasi input dan ORM dengan binding aman; jangan menyusun SQL dengan f-string.
+- Simpan hash password (Argon2/bcrypt) dan hindari pesan error SQL mentah.
+reflection_questions:
+- Mengapa karakter komentar SQL membuat pengecekan password bisa diabaikan?
+- Apa keuntungan parameter terikat dibanding escaping manual?
+tags:
+- web
+- sqli
+- sqlite
+- flask
+- login
+safe_scope: Hanya layanan lab loopback ini dengan database sintetis. Jangan mencoba teknik injeksi terhadap
+  aplikasi lain tanpa izin.
+runtime:
+  type: service
+  isolation: Layanan Python/Flask bind 127.0.0.1 pada port dinamis; proses anak punya PGID sendiri.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: http
+  service: web_sqli/server.py
+  health:
+    type: http
+    path: /healthz
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - README.txt
+  notes: Layanan Flask lokal dengan SQLite. Endpoint POST /api/login rentan SQL injection pada penyusunan
+    query.
+flag:
+  format: LKS{...}
+  description: Catatan rahasia akun admin yang dikembalikan saat berhasil login sebagai admin lewat injeksi
+    SQL.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

@@ -1,0 +1,303 @@
+#!/usr/bin/env python3
+"""SIMULASI OFFLINE BOOT2ROOT WINDOWS — bukan Windows nyata.
+
+Simulasi latihan privilege escalation (unquoted service path) yang deterministik,
+tanpa akses sistem nyata dan tanpa jaringan. Gunakan `python3 boot2root_sim.py`
+atau `python3 boot2root_sim.py --script perintah.txt`.
+"""
+
+from __future__ import annotations
+
+import ntpath
+import shlex
+import sys
+
+CONFIG = __CONFIG__
+FLAG = "".join(chr(b ^ 0x5A) for b in CONFIG["flag_xor"])
+
+
+def _materialize(text: str) -> str:
+    if text == "__FLAG__":
+        return FLAG
+    return text
+
+
+class WinSim:
+    def __init__(self) -> None:
+        self.fs: dict[str, dict] = {}
+        self.services = {k: dict(v) for k, v in CONFIG["services"].items()}
+        self.cwd = r"C:\Users\player"
+        self.user = "PLAYER"
+        self._ensure_dir("C:\\")
+        self._ensure_dir(r"C:\Users\player")
+        self._ensure_dir(r"C:\Windows\System32")
+        self._ensure_dir(r"C:\Program Files\Backup Tool")
+        self._ensure_dir(r"C:\Temp")
+        for path, meta in CONFIG["files"].items():
+            self._ensure_parents(path)
+            self.fs[path.lower()] = {
+                "path": path,
+                "type": "file",
+                "profile": meta.get("profile", "user"),
+                "content": meta["content"],
+            }
+
+    def _ensure_dir(self, path: str) -> None:
+        self.fs.setdefault(
+            path.lower(),
+            {"path": path, "type": "dir", "profile": "user", "content": ""},
+        )
+
+    def _ensure_parents(self, path: str) -> None:
+        parts = path.split("\\")
+        current = parts[0]
+        for part in parts[1:-1]:
+            current = current + "\\" + part
+            self._ensure_dir(current)
+
+    def resolve(self, raw: str) -> str:
+        raw = raw.strip().strip('"')
+        if not raw:
+            return self.cwd
+        raw = raw.replace("/", "\\")
+        if len(raw) >= 2 and raw[1] == ":":
+            return ntpath.normpath(raw)
+        return ntpath.normpath(ntpath.join(self.cwd, raw))
+
+    def _is_protected(self, entry: dict) -> bool:
+        return entry.get("profile") == "system" and self.user != "SYSTEM"
+
+    def _can_write(self, path: str) -> bool:
+        low = path.lower()
+        if not low.startswith("c:\\"):
+            return False
+        allowed_root = low == "c:\\" or low.startswith("c:\\temp\\") or low.startswith("c:\\users\\player\\")
+        if low == "c:\\temp":
+            allowed_root = True
+        if low == "c:\\program.exe":
+            return True
+        if low.startswith("c:\\windows") or low.startswith("c:\\program files"):
+            return False
+        return allowed_root
+
+    def _read_entry(self, path: str):
+        entry = self.fs.get(path.lower())
+        if not entry or entry["type"] != "file":
+            return None, f"File tidak ditemukan: {path}"
+        if self._is_protected(entry):
+            return None, "Akses ditolak: hanya NT AUTHORITY\\SYSTEM yang dapat membaca file ini."
+        return entry, ""
+
+    # ---------- commands ----------
+    def cmd_dir(self, args: list[str]) -> str:
+        path = self.resolve(args[0]) if args else self.cwd
+        entry = self.fs.get(path.lower())
+        if entry and entry["type"] == "file":
+            return (
+                f" Directory of {ntpath.dirname(path)}\n\n"
+                f"10/15/2026  09:00 AM         {len(entry['content']):>8} {ntpath.basename(path)}"
+            )
+        if not entry:
+            return f"File Not Found: {path}"
+        prefix = path.rstrip("\\").lower() + "\\"
+        names = []
+        for key, item in sorted(self.fs.items()):
+            if key.startswith(prefix):
+                rest = key[len(prefix):]
+                if "\\" not in rest:
+                    names.append((item, rest))
+        lines = [f" Directory of {path}", ""]
+        for item, name in names:
+            display = name if item["type"] == "file" else item["path"].split("\\")[-1]
+            if item["type"] == "dir":
+                lines.append(f"10/15/2026  09:00 AM    <DIR>          {display}")
+            else:
+                lines.append(f"10/15/2026  09:00 AM         {len(item['content']):>8} {ntpath.basename(item['path'])}")
+        return "\n".join(lines)
+
+    def cmd_type(self, args: list[str]) -> str:
+        if not args:
+            return "Perintah tidak lengkap: type <file>"
+        path = self.resolve(args[0])
+        entry, error = self._read_entry(path)
+        if error:
+            return error
+        return _materialize(entry["content"]).rstrip("\n")
+
+    def cmd_copy(self, args: list[str]) -> str:
+        if len(args) < 2:
+            return "Perintah tidak lengkap: copy <src> <dst>"
+        src = self.resolve(args[0])
+        dst = self.resolve(args[1])
+        entry, error = self._read_entry(src)
+        if error:
+            return error
+        if not self._can_write(dst):
+            return f"Akses ditolak: tidak dapat menulis ke {dst}"
+        self._ensure_parents(dst)
+        self.fs[dst.lower()] = {
+            "path": dst,
+            "type": "file",
+            "profile": "user",
+            "content": entry["content"],
+        }
+        return "        1 file(s) copied."
+
+    def cmd_sc(self, args: list[str]) -> str:
+        if not args:
+            return "Perintah sc: query, qc <service>, start <service>"
+        action = args[0].lower()
+        if action == "query" and len(args) == 1:
+            lines = ["SERVICE_NAME: " + name for name in self.services]
+            return "\n".join(lines)
+        if action in ("query", "qc") and len(args) >= 2:
+            name = args[1]
+            svc = self.services.get(name)
+            if not svc:
+                return f"[SC] OpenService FAILED 1060: The specified service does not exist."
+            if action == "qc":
+                return (
+                    f"SERVICE_NAME: {name}\n"
+                    f"DISPLAY_NAME: {svc['display']}\n"
+                    f"TYPE               : 10  WIN32_OWN_PROCESS\n"
+                    f"START_TYPE         : 2   AUTO_START\n"
+                    f"BINARY_PATH_NAME   : {svc['binary_path']}\n"
+                    f"SERVICE_START_NAME : LocalSystem"
+                )
+            return f"SERVICE_NAME: {name}\nSTATE              : 4  {svc['state']}"
+        if action == "start" and len(args) >= 2:
+            name = args[1]
+            svc = self.services.get(name)
+            if not svc:
+                return "[SC] StartService FAILED 1060: The specified service does not exist."
+            if svc["state"] == "RUNNING":
+                return f"[SC] StartService FAILED 1056: The service {name} has already been started."
+            svc["state"] = "RUNNING"
+            program = self.fs.get(r"c:\program.exe")
+            if name == "BackupSvc" and program and "flag.txt" in program["content"].lower():
+                self.fs[r"c:\temp\flag.txt"] = {
+                    "path": r"C:\Temp\flag.txt",
+                    "type": "file",
+                    "profile": "user",
+                    "content": "__FLAG__",
+                }
+                return (
+                    "[SC] StartService: service BackupSvc dijalankan sebagai SYSTEM.\n"
+                    "[sim] Payload C:\\Program.exe dieksekusi dengan hak SYSTEM."
+                )
+            return f"[SC] StartService: service {name} berjalan normal."
+        return "Perintah sc tidak dikenali."
+
+    def cmd_icacls(self, args: list[str]) -> str:
+        if not args:
+            return "Perintah tidak lengkap: icacls <path>"
+        path = self.resolve(args[0])
+        low = path.lower()
+        if low == r"c:\windows\system32\flag.txt":
+            return (
+                f"{path} NT AUTHORITY\\SYSTEM:(F)\n"
+                "          BUILTIN\\Administrators:(F)\n\n"
+                "Successfully processed 1 files; Failed processing 0 files"
+            )
+        if low == "c:\\":
+            return (
+                "C:\\ NT AUTHORITY\\SYSTEM:(OI)(CI)(F)\n"
+                "    BUILTIN\\Administrators:(OI)(CI)(F)\n"
+                "    BUILTIN\\Users:(CI)(WD,AD,WEA,WA)\n\n"
+                "Successfully processed 1 files; Failed processing 0 files"
+            )
+        if not self.fs.get(low):
+            return f"{path}: The system cannot find the file specified."
+        return (
+            f"{path} BUILTIN\\Users:(R)\n"
+            "          NT AUTHORITY\\SYSTEM:(F)\n\n"
+            "Successfully processed 1 files; Failed processing 0 files"
+        )
+
+    def _exec_line(self, line: str) -> str:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or stripped.startswith("::"):
+            return ""
+        try:
+            parts = shlex.split(stripped, posix=False)
+        except ValueError as exc:
+            return f"cmd: {exc}"
+        if not parts:
+            return ""
+        cmd = parts[0].lower()
+        args = parts[1:]
+        if cmd in ("exit", "quit"):
+            return "__EXIT__"
+        if cmd == "help":
+            return (
+                "Perintah simulasi: whoami, whoami /priv, dir [path], type <file>, copy <src> <dst>,\n"
+                "sc query [svc], sc qc <svc>, sc start <svc>, icacls <path>, cd <dir>, exit"
+            )
+        if cmd == "whoami":
+            if args and args[0].lower() == "/priv":
+                return (
+                    "PRIVILEGES INFORMATION\n"
+                    "SeChangeNotifyPrivilege       Enabled\n"
+                    "SeShutdownPrivilege           Disabled\n"
+                    "SeImpersonatePrivilege        Disabled\n"
+                    "SeIncreaseWorkingSetPrivilege Disabled"
+                )
+            return "target\\player"
+        if cmd == "dir":
+            return self.cmd_dir(args)
+        if cmd == "type":
+            return self.cmd_type(args)
+        if cmd in ("copy", "xcopy"):
+            return self.cmd_copy(args)
+        if cmd == "sc":
+            return self.cmd_sc(args)
+        if cmd == "icacls":
+            return self.cmd_icacls(args)
+        if cmd == "cd":
+            target = self.resolve(args[0] if args else r"C:\Users\player")
+            entry = self.fs.get(target.lower())
+            if not entry or entry["type"] != "dir":
+                return f"The system cannot find the path specified: {target}"
+            self.cwd = target
+            return ""
+        if cmd == "cd..":
+            self.cwd = ntpath.dirname(self.cwd)
+            return ""
+        return f"'{parts[0]}' is not recognized as an internal or external command (simulasi offline; ketik help)"
+
+
+def main() -> int:
+    sim = WinSim()
+    args = sys.argv[1:]
+    if args and args[0] in ("--help", "-h"):
+        print(__doc__)
+        return 0
+    if len(args) >= 2 and args[0] == "--script":
+        with open(args[1], "r", encoding="utf-8") as handle:
+            for raw in handle:
+                line = raw.rstrip("\n")
+                if not line.strip() or line.strip().startswith("#"):
+                    continue
+                result = sim._exec_line(line)
+                if result == "__EXIT__":
+                    break
+                if result:
+                    print(result)
+        return 0
+    print(f"== {CONFIG['title']} ==")
+    print("SIMULASI OFFLINE — bukan Windows nyata. Ketik 'help' untuk perintah.")
+    while True:
+        try:
+            line = input(f"C:\\Users\\player> ")
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+        result = sim._exec_line(line)
+        if result == "__EXIT__":
+            return 0
+        if result:
+            print(result)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

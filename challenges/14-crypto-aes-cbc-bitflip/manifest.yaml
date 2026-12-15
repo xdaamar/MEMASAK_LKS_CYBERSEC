@@ -1,0 +1,66 @@
+id: 14-crypto-aes-cbc-bitflip
+day: 14
+slug: crypto-aes-cbc-bitflip
+title: AES-CBC Bit-Flipping Token Sesi
+subtitle: Ubah peran guest menjadi admin cukup dengan memodifikasi IV.
+category: crypto
+domain: Kriptografi
+difficulty: hard
+estimated_minutes: 50
+base_points: 300
+skills:
+- Mode AES-CBC
+- Bit-flipping attack
+- Integritas data
+prerequisites:
+- Dasar XOR
+- Konsep blok cipher CBC
+objectives:
+- Pahami hubungan P1 = D(C1) XOR IV pada CBC.
+- Modifikasi IV sehingga blok plaintext pertama berubah dari role=guest menjadi role=admin tanpa mengubah
+  ciphertext.
+success_criteria:
+- Flag LKS{...} dari /api/flag dengan token termodifikasi terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Gunakan mode terautentikasi (AES-GCM/ChaCha20-Poly1305) atau tambahkan MAC (Encrypt-then-MAC).
+- Jangan memakai data terenkripsi sebagai sumber otorisasi tanpa verifikasi integritas.
+- Validasi struktur token di server dan tolak panjang/format tak terduga.
+reflection_questions:
+- Mengapa mengubah IV mengubah plaintext blok pertama tanpa merusak dekripsi blok lain?
+- Bagaimana AEAD mencegah bit-flipping?
+tags:
+- crypto
+- aes
+- cbc
+- bit-flip
+- flask
+safe_scope: Hanya layanan lab loopback dengan kunci dan token sintetis. Tidak ada data nyata.
+runtime:
+  type: service
+  isolation: Layanan Python/Flask bind 127.0.0.1 pada port dinamis; proses anak punya PGID sendiri.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: http
+  service: crypto_aes_cbc/server.py
+  health:
+    type: http
+    path: /healthz
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - README.txt
+  notes: Layanan Flask lokal mengenkripsi token 32 byte role=guest;;;;;;scope=read_only! dengan AES-128-CBC.
+    Endpoint /api/flag memeriksa prefix role=admin tanpa MAC.
+flag:
+  format: LKS{...}
+  description: Flag yang dikembalikan /api/flag setelah memodifikasi IV agar plaintext blok pertama menjadi
+    role=admin.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

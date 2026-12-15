@@ -1,0 +1,63 @@
+id: 16-forensics-pcap-dns-exfil
+day: 16
+slug: forensics-pcap-dns-exfil
+title: DNS Exfiltration pada Capture PCAP
+subtitle: Rekonstruksi data yang diselundupkan lewat query DNS bertahap.
+category: forensics
+domain: Digital Forensics
+difficulty: medium
+estimated_minutes: 40
+base_points: 200
+skills:
+- Analisis PCAP
+- DNS exfiltration
+- Decode base32
+prerequisites:
+- Dasar DNS dan Wireshark/tshark/scapy
+- Python
+objectives:
+- Filter query DNS mencurigakan di antara lalu lintas normal.
+- Urutkan potongan data dan rekonstruksi flag.
+success_criteria:
+- Flag LKS{...} hasil decoding base32 terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Pantau query DNS dengan label panjang/acak atau volume tinggi ke domain tak dikenal; gunakan DNS sinkhole/Resolver
+  logging.
+- Terapkan egress filtering dan blokir resolusi langsung dari workstation ke DNS eksternal.
+- Gunakan alat monitoring (Zeek/Suricata) dengan aturan deteksi exfiltrasi berbasis entropi/volume.
+reflection_questions:
+- Mengapa DNS sering dipilih untuk exfiltrasi?
+- Sinyal apa saja dalam PCAP ini yang membedakan query exfil dari query normal?
+tags:
+- forensics
+- pcap
+- dns
+- exfiltration
+safe_scope: Berkas PCAP sintetis offline. Tidak ada lalu lintas jaringan nyata atau server DNS yang disentuh.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - capture.pcap
+  notes: Capture sintetis berisi query DNS normal dan exfiltrasi ke exfil.lab.invalid dengan potongan
+    base32 berurutan p01, p02, ...
+flag:
+  format: LKS{...}
+  description: Flag LKS{...} hasil menggabungkan potongan base32 dari subdomain exfil.lab.invalid sesuai
+    urutan lalu decode base32.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

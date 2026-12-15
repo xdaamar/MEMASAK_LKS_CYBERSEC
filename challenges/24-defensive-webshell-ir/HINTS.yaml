@@ -1,0 +1,17 @@
+challenge_id: 24-defensive-webshell-ir
+hints:
+- level: 1
+  title: Tentukan akun
+  body: auth.log menunjukkan brute-force lalu login berhasil dari IP eksternal sintetis ke akun svc_backup.
+    Periksa riwayat shell akun tersebut.
+  cost: 10
+- level: 2
+  title: Lihat pola echo
+  body: History berisi beberapa perintah echo <data> >> /tmp/.cache_update. Data tersebut kemudian digabung
+    dan di-base64-decode ke /tmp/staged.bin.
+  cost: 15
+- level: 3
+  title: Gabungkan dan decode
+  body: Ambil argumen base64 dari tiga perintah echo ... >> /tmp/.cache_update sesuai urutan, gabungkan
+    tanpa spasi/baris baru, lalu base64-decode; hasilnya flag.
+  cost: 20

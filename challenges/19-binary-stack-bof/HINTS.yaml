@@ -1,0 +1,17 @@
+challenge_id: 19-binary-stack-bof
+hints:
+- level: 1
+  title: Kenali binary
+  body: Binary x86_64 no PIE tanpa stack canary. Cari fungsi yang tidak dipanggil alur normal (mis. win)
+    dan buffer yang dibaca tanpa batas di vuln.
+  cost: 30
+- level: 2
+  title: Hitung offset
+  body: Fungsi vuln memakai read ke buffer 64 byte. Periksa disassembly/stack frame untuk menghitung jarak
+    dari buffer ke saved RIP, atau gunakan pola siklik.
+  cost: 45
+- level: 3
+  title: Bangun payload
+  body: Pada build ini buffer berada di rbp-0x60 sehingga offset ke saved RIP adalah 104 byte. Kirim 104
+    byte padding + alamat win (little-endian 8 byte) ke target TCP; cek alamat win dengan nm/readelf.
+  cost: 60

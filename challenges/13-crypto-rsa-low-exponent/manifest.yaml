@@ -1,0 +1,62 @@
+id: 13-crypto-rsa-low-exponent
+day: 13
+slug: crypto-rsa-low-exponent
+title: RSA Textbook dengan Eksponen Rendah
+subtitle: Tanpa padding dan e=3, ciphertext hanyalah pangkat tiga dari pesan.
+category: crypto
+domain: Kriptografi
+difficulty: medium
+estimated_minutes: 40
+base_points: 200
+skills:
+- RSA
+- Low-exponent attack
+- Integer nth root
+prerequisites:
+- Dasar RSA (n, e, c = m^e mod n)
+- Python integer
+objectives:
+- Kenali kondisi saat m^e < n membuat modulus tidak berpengaruh.
+- Hitung akar kubik eksak dari ciphertext dan ubah ke byte untuk mendapatkan flag.
+success_criteria:
+- Flag LKS{...} hasil akar kubik eksak terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Gunakan padding OAEP (RSA-OAEP) untuk enkripsi, bukan textbook RSA.
+- Gunakan kunci >= 2048 bit dan jangan memakai eksponen kecil tanpa padding.
+- Jangan mengenkripsi pesan langsung dengan RSA; gunakan hybrid encryption (KEM/DEM).
+reflection_questions:
+- Mengapa penggunaan e=3 sendiri tidak salah, tetapi menjadi fatal tanpa padding?
+- Apa peran padding OAEP terhadap serangan matematis dan chosen-ciphertext?
+tags:
+- crypto
+- rsa
+- low-exponent
+- number-theory
+safe_scope: Latihan offline berisi kunci dan ciphertext sintetis. Tidak ada server atau data nyata.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - public_key.json
+  - ciphertext.txt
+  notes: RSA textbook 1024-bit dengan e=3. Pesan (flag) jauh lebih pendek dari modulus sehingga m^3 <
+    n.
+flag:
+  format: LKS{...}
+  description: Flag LKS{...} yang diperoleh dari akar kubik bulat ciphertext lalu dikonversi ke byte big-endian.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

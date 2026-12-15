@@ -1,0 +1,75 @@
+id: 01-linux-ssh-sudo-audit
+day: 1
+slug: linux-ssh-sudo-audit
+title: Audit SSH & Sudo Server Absensi
+subtitle: Cocokkan konfigurasi SSH, sudoers, dan izin file dengan baseline hardening.
+category: hardening
+domain: Hardening Linux & Windows
+difficulty: easy
+estimated_minutes: 30
+base_points: 100
+skills:
+- Audit konfigurasi SSH
+- Review kebijakan sudo
+- Hardening izin file
+prerequisites:
+- Dasar perintah Linux
+- Membaca konfigurasi layanan
+objectives:
+- Identifikasi kontrol C01–C08 yang tidak sesuai baseline dari berkas audit.
+- Susun fragmen token dari kontrol non-compliant sesuai urutan ID untuk membentuk flag.
+success_criteria:
+- Flag LKS{...} yang tersusun dari fragmen kontrol non-compliant terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Setel PermitRootLogin no dan PasswordAuthentication no, lalu gunakan autentikasi kunci SSH.
+- 'Hapus NOPASSWD: ALL dari user magang dan batasi sudo sesuai peran.'
+- Tetapkan mode 0755 milik root:root pada skrip yang dieksekusi rutin.
+reflection_questions:
+- Kontrol mana yang paling berisiko bila dibiarkan, dan mengapa?
+- Bagaimana kamu memastikan audit tidak salah menandai kontrol yang sudah compliant?
+tags:
+- linux
+- ssh
+- sudo
+- hardening
+- audit
+safe_scope: Hanya membaca snapshot konfigurasi sintetis di workspace lab. Tidak ada server SSH nyata yang
+  perlu disentuh atau dieksploitasi.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - baseline.md
+  - sshd_config
+  - sudoers
+  - permissions.txt
+  - token_C01.txt
+  - token_C02.txt
+  - token_C03.txt
+  - token_C04.txt
+  - token_C05.txt
+  - token_C06.txt
+  - token_C07.txt
+  - token_C08.txt
+  notes: Snapshot konfigurasi sintetis server absensi. Baca baseline.md, lalu bandingkan tiga berkas konfigurasi
+    dan kumpulkan fragmen token dari kontrol yang tidak sesuai.
+flag:
+  format: LKS{...}
+  description: Gabungan fragmen dari token_Cxx.txt milik empat kontrol yang tidak sesuai baseline, dibungkus
+    LKS{...} tanpa pemisah.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

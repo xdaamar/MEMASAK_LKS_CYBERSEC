@@ -1,0 +1,68 @@
+id: 19-binary-stack-bof
+day: 19
+slug: binary-stack-bof
+title: Stack Buffer Overflow Klasik
+subtitle: Timpa alamat kembalian fungsi rentan untuk melompat ke fungsi win.
+category: binary_exploitation
+domain: Binary Exploitation
+difficulty: hard
+estimated_minutes: 60
+base_points: 300
+skills:
+- Analisis binary
+- Stack buffer overflow
+- Return address overwrite
+- Python socket
+prerequisites:
+- Dasar x86_64 & stack
+- objdump/readelf/nm
+- Python socket
+objectives:
+- Temukan fungsi win dan ukur offset dari buffer ke saved RIP.
+- Bangun payload dan kirim lewat koneksi TCP ke layanan lab untuk memperoleh flag.
+success_criteria:
+- Flag LKS{...} yang dicetak target TCP setelah exploit terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Kompilasi dengan stack protector (-fstack-protector-strong), PIE, dan FORTIFY_SOURCE.
+- Gunakan fungsi aman (fgets/read dengan batas) dan validasi panjang input.
+- Aktifkan NX/ASLR dan pertimbangkan kontrol aliran eksekusi (CET/shadow stack) pada sistem modern.
+reflection_questions:
+- Bagaimana offset ke saved RIP ditentukan secara sistematis?
+- Bagaimana stack canary dan PIE mengubah langkah eksploitasi?
+tags:
+- pwn
+- bof
+- x86_64
+- tcp
+safe_scope: Target hanya binary lab di dalam wrapper TCP loopback milik platform ini. Tidak ada target
+  eksternal; flag bersifat sintetis.
+runtime:
+  type: binary
+  isolation: Wrapper TCP bind 127.0.0.1; binary dijalankan per koneksi di dalam process group layanan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: tcp
+  service: tcp_binary/server.py
+  health:
+    type: tcp
+    path: /dev/tcp
+  binary_name: vuln
+  simulator: null
+lab:
+  files:
+  - vuln
+  - README.txt
+  notes: Binary x86_64 no PIE, tanpa stack protector, dijalankan per koneksi oleh wrapper TCP 127.0.0.1.
+    Binary yang sama tersedia untuk analisis statis.
+flag:
+  format: LKS{...}
+  description: Flag LKS{...} yang dicetak fungsi win setelah alamat kembalian vuln ditimpa melalui input
+    koneksi TCP.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

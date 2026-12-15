@@ -1,0 +1,65 @@
+id: 08-web-lfi-gateway
+day: 8
+slug: web-lfi-gateway
+title: Path Traversal Gateway Dokumen
+subtitle: Keluar dari direktori dokumen publik untuk membaca berkas rahasia layanan.
+category: web
+domain: Offensive Web
+difficulty: easy
+estimated_minutes: 25
+base_points: 100
+skills:
+- Path traversal/LFI
+- Analisis filesystem layout
+- HTTP testing
+prerequisites:
+- Dasar path file Linux
+- curl
+objectives:
+- Amati bagaimana parameter name dipetakan ke path direktori publik.
+- Gunakan urutan ../ untuk keluar dari direktori publik dan membaca flag.
+success_criteria:
+- Flag LKS{...} dari berkas rahasia layanan terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Gunakan allowlist nama dokumen atau ID, bukan path langsung dari pengguna.
+- Normalisasi path dan pastikan hasil resolve tetap di dalam direktori publik (cek prefix + realpath).
+- Jalankan layanan dengan akun tanpa akses ke berkas rahasia yang tidak perlu.
+reflection_questions:
+- Mengapa validasi string '..' saja sering bisa dilewati (encoding, path absolut)?
+- Bagaimana prinsip prefix direktori mencegah traversal?
+tags:
+- web
+- lfi
+- path-traversal
+- flask
+safe_scope: Hanya layanan lab loopback ini dengan berkas sintetis. Jangan membaca berkas di luar workspace
+  lab.
+runtime:
+  type: service
+  isolation: Layanan Python/Flask bind 127.0.0.1 pada port dinamis; proses anak punya PGID sendiri.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: http
+  service: web_lfi/server.py
+  health:
+    type: http
+    path: /healthz
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - README.txt
+  - welcome.txt
+  - panduan.txt
+  notes: Gateway dokumen membaca berkas berdasarkan parameter name. Direktori privat layanan berisi secret/flag.txt.
+flag:
+  format: LKS{...}
+  description: Isi berkas ../private/secret/flag.txt yang hanya dapat dijangkau dengan path traversal.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

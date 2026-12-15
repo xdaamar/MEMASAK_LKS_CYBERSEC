@@ -1,0 +1,17 @@
+challenge_id: 20-binary-format-string
+hints:
+- level: 1
+  title: Uji specifier
+  body: Input dicetak langsung sebagai format string (printf(buf)). Kirim %p atau %lx untuk melihat nilai
+    stack.
+  cost: 30
+- level: 2
+  title: Temukan alamat
+  body: Variabel global flag_buf berisi flag. Tanpa PIE alamatnya tetap; temukan dengan nm/readelf. Kamu
+    butuh pointer ke alamat itu sebagai argumen format.
+  cost: 45
+- level: 3
+  title: Susun payload
+  body: Letakkan alamat flag_buf (8 byte little-endian) di offset kelipatan 8 pada buffer. Dengan format
+    '%7$s' (4 byte) + 4 byte padding, pointer di offset 8 menjadi argumen ke-7.
+  cost: 60

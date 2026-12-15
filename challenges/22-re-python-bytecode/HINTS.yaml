@@ -1,0 +1,17 @@
+challenge_id: 22-re-python-bytecode
+hints:
+- level: 1
+  title: Lihat isi pyc
+  body: Berkas verifier.pyc adalah bytecode Python. Jalankan untuk melihat perilakunya; gunakan modul
+    marshal dan dis untuk membongkar code object (lewati header pyc 16 byte).
+  cost: 20
+- level: 2
+  title: Baca konstanta
+  body: Konstanta _T berisi kode karakter yang di-XOR 42. Fungsi check membandingkan (ord(ch) ^ 42) ==
+    _T[i] untuk setiap karakter.
+  cost: 30
+- level: 3
+  title: Pulihkan kunci
+  body: Ambil tuple _T dari co_consts (modul), XOR tiap nilai dengan 42, lalu ubah ke chr. Kunci itu adalah
+    flag LKS{...} itu sendiri.
+  cost: 40

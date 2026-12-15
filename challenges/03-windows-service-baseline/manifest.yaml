@@ -1,0 +1,76 @@
+id: 03-windows-service-baseline
+day: 3
+slug: windows-service-baseline
+title: Baseline Layanan & Registry Windows
+subtitle: Audit export layanan, registry, akun, dan firewall Windows sintetis.
+category: hardening
+domain: Hardening Linux & Windows
+difficulty: easy
+estimated_minutes: 30
+base_points: 100
+skills:
+- Audit layanan Windows
+- Analisis registry
+- Hardening akun & firewall
+prerequisites:
+- Dasar konsep layanan Windows
+- Membaca JSON dan file .reg
+objectives:
+- Nilai kontrol C01–C08 terhadap export layanan, registry, akun, dan firewall.
+- Identifikasi kombinasi kontrol yang membuka permukaan serangan klasik Windows.
+success_criteria:
+- Flag LKS{...} dari kontrol non-compliant terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Setel layanan RemoteRegistry ke Disabled dan hentikan jika tidak dipakai.
+- Nonaktifkan SMBv1, aktifkan UAC (EnableLUA=1), dan nonaktifkan akun Guest.
+- Pertahankan firewall aktif di semua profil, Administrator nonaktif, dan RDP dengan NLA.
+reflection_questions:
+- Mengapa SMBv1 dan RemoteRegistry berbahaya meski hanya aktif sementara?
+- Apa risiko membiarkan akun Guest aktif pada workstation sekolah?
+tags:
+- windows
+- registry
+- layanan
+- hardening
+- firewall
+safe_scope: Analisis file export offline sintetis. Tidak ada host Windows dan tidak ada perubahan registry
+  nyata.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - baseline.md
+  - services_export.json
+  - registry_export.reg
+  - accounts_export.txt
+  - firewall_export.json
+  - token_C01.txt
+  - token_C02.txt
+  - token_C03.txt
+  - token_C04.txt
+  - token_C05.txt
+  - token_C06.txt
+  - token_C07.txt
+  - token_C08.txt
+  notes: Export offline sintetis (bukan mesin Windows nyata). Bandingkan layanan, registry, akun, dan
+    firewall dengan baseline.
+flag:
+  format: LKS{...}
+  description: Gabungan fragmen token_Cxx.txt dari empat kontrol Windows yang non-compliant, dibungkus
+    LKS{...}.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

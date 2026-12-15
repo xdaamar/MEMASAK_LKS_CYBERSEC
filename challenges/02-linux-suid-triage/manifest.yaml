@@ -1,0 +1,72 @@
+id: 02-linux-suid-triage
+day: 2
+slug: linux-suid-triage
+title: Triase SUID, Capability, dan Izin File
+subtitle: Pilah temuan eskalasi hak akses dari inventaris host latihan.
+category: hardening
+domain: Hardening Linux & Windows
+difficulty: easy
+estimated_minutes: 30
+base_points: 100
+skills:
+- Triase SUID
+- Analisis Linux capability
+- Audit izin file
+prerequisites:
+- Dasar izin file Linux
+- Membaca CSV
+objectives:
+- Evaluasi setiap baris inventory.csv terhadap delapan kontrol baseline.
+- Pisahkan temuan nyata dari file/konfigurasi yang sebenarnya aman.
+success_criteria:
+- Flag LKS{...} dari empat kontrol non-compliant terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Hapus bit SUID dari binary di luar allowlist dan tinjau kebutuhan tiap binary.
+- Hapus capability cap_setuid+ep dari interpreter Python/Perl/Bash.
+- Perbaiki mode file sensitif dan skrip agar tidak world-writable (0644/0755).
+reflection_questions:
+- Mengapa SUID pada interpreter seperti python3 sangat berbahaya?
+- Bagaimana kamu membedakan temuan nyata dari positif palsu pada triase?
+tags:
+- linux
+- suid
+- capabilities
+- hardening
+safe_scope: Hanya menganalisis inventaris sintetis di workspace. Tidak perlu menjalankan binary SUID atau
+  mengubah izin host.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - baseline.md
+  - inventory.csv
+  - token_C01.txt
+  - token_C02.txt
+  - token_C03.txt
+  - token_C04.txt
+  - token_C05.txt
+  - token_C06.txt
+  - token_C07.txt
+  - token_C08.txt
+  notes: Inventaris sintetis berisi mode, SUID, dan capability. Gunakan baseline.md untuk menilai delapan
+    kontrol C01–C08.
+flag:
+  format: LKS{...}
+  description: Gabungan fragmen token_Cxx.txt dari empat kontrol yang tidak sesuai baseline, dibungkus
+    LKS{...}.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

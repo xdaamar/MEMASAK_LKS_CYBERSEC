@@ -1,0 +1,17 @@
+challenge_id: 03-windows-service-baseline
+hints:
+- level: 1
+  title: Pecah per kategori
+  body: 'Petakan setiap kontrol ke berkas yang tepat: layanan di services_export.json, SMB/UAC/RDP di
+    registry_export.reg, akun di accounts_export.txt, firewall di firewall_export.json.'
+  cost: 10
+- level: 2
+  title: Waspadai negasi
+  body: Perhatikan nilai nol/satu dan state Running/Stopped. Baseline meminta SMB1 dan EnableLUA bernilai
+    tertentu, bukan sekadar ada.
+  cost: 15
+- level: 3
+  title: Empat kontrol
+  body: Ada satu temuan di layanan, satu di SMB1, satu di UAC, dan satu di akun. Kumpulkan fragmen dengan
+    ID menaik.
+  cost: 20

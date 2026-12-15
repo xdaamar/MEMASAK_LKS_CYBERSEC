@@ -1,0 +1,60 @@
+id: 11-crypto-vigenere-crib
+day: 11
+slug: crypto-vigenere-crib
+title: Vigenère dengan Crib Header
+subtitle: Pulihkan kunci berulang dari judul laporan yang diketahui lalu dekripsi token.
+category: crypto
+domain: Kriptografi
+difficulty: easy
+estimated_minutes: 30
+base_points: 100
+skills:
+- Kriptografi klasik
+- Known-plaintext attack
+- Vigenere
+prerequisites:
+- Operasi modulo alfabet
+- Dasar Python
+objectives:
+- Gunakan crib untuk memulihkan kunci berulang.
+- Dekripsi seluruh pesan dan ekstrak token latihan.
+success_criteria:
+- Flag LKS{...} hasil dekripsi Vigenere terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Jangan gunakan cipher klasik untuk data rahasia; gunakan AES-GCM/ChaCha20-Poly1305 dengan nonce unik.
+- Jika cipher klasik hanya untuk puzzle, jangan pernah memakai ulang kunci untuk data nyata.
+reflection_questions:
+- Mengapa header yang dapat ditebak mematalkan keamanan Vigenere?
+- Apa indikator bahwa ciphertext memakai cipher klasik berulang?
+tags:
+- crypto
+- vigenere
+- known-plaintext
+safe_scope: Tantangan offline dengan ciphertext sintetis. Tidak ada layanan atau data nyata yang terlibat.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - ciphertext.txt
+  - sample_header.txt
+  notes: Ciphertext Vigenere klasik dengan header standar yang diketahui (crib). Kunci pendek berulang.
+flag:
+  format: LKS{...}
+  description: Token LKS{...} yang muncul setelah mendekripsi ciphertext.txt dengan kunci Vigenere yang
+    dipulihkan dari crib.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

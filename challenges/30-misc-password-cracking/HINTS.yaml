@@ -1,0 +1,17 @@
+challenge_id: 30-misc-password-cracking
+hints:
+- level: 1
+  title: Baca arahan
+  body: hashes.txt berisi SHA-256 tanpa salt untuk tiap akun; README meminta fokus admin_keuangan. wordlist.txt
+    berisi kandidat.
+  cost: 10
+- level: 2
+  title: Uji setiap kandidat
+  body: Hash password admin_keuangan sama dengan SHA-256 salah satu kata di wordlist. Hitung hashlib.sha256(kata.encode()).hexdigest()
+    untuk tiap kata dan bandingkan.
+  cost: 15
+- level: 3
+  title: Susun flag
+  body: Setelah kata yang cocok ditemukan (panjang 24 karakter hex), kata itu adalah isi di dalam LKS{...};
+    bungkus dan verifikasi lewat backend.
+  cost: 20

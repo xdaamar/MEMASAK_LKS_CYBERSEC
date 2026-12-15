@@ -1,0 +1,17 @@
+challenge_id: 15-forensics-disk-carving
+hints:
+- level: 1
+  title: Cari signature
+  body: disk.img berisi data acak dan arsip ZIP yang dihapus/tertanam. Cari kemunculan signature ZIP 50
+    4B 03 04 dengan binwalk atau pemindaian Python.
+  cost: 10
+- level: 2
+  title: Pisahkan decoy
+  body: 'Ada dua arsip: satu hanya README decoy, satu berisi arsip/flag.txt. Coba buka setiap kandidat
+    offset dengan zipfile dan periksa daftar namelist().'
+  cost: 15
+- level: 3
+  title: Ekstraksi
+  body: Pindai offset PK\x03\x04, tentukan akhir arsip dari signature EOCD PK\x05\x06 berikutnya, potong
+    data dari offset awal sampai akhir EOCD, lalu buka dengan zipfile dan baca entri yang berakhiran flag.txt.
+  cost: 20

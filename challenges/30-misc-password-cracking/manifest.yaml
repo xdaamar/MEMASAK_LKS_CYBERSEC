@@ -1,0 +1,65 @@
+id: 30-misc-password-cracking
+day: 30
+slug: misc-password-cracking
+title: Password Cracking dengan Wordlist
+subtitle: Cocokkan hash SHA-256 akun admin keuangan dengan kandidat wordlist.
+category: misc
+domain: Misc & Steganography
+difficulty: easy
+estimated_minutes: 25
+base_points: 100
+skills:
+- Password cracking
+- Hashing SHA-256
+- Analisis wordlist
+prerequisites:
+- Dasar hashing
+- Python atau hashcat
+objectives:
+- Identifikasi akun target dan format hash.
+- Temukan password yang cocok dengan wordlist lalu gunakan sebagai flag.
+success_criteria:
+- Flag LKS{...} dari password admin_keuangan terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Gunakan password manager dan passphrase acak panjang; jangan memakai kata dari kamus.
+- Simpan password dengan hash lambat bergaram (Argon2id/bcrypt/scrypt), bukan SHA-256 polos.
+- Terapkan MFA dan deteksi credential stuffing; batasi percobaan login.
+reflection_questions:
+- Mengapa SHA-256 tanpa salt cepat dipecahkan dengan wordlist/GPU?
+- Algoritma hashing apa yang lebih tepat untuk password dan mengapa?
+tags:
+- misc
+- password
+- hash
+- wordlist
+safe_scope: Hash dan wordlist sintetis offline. Password tidak terkait akun nyata; jangan menguji teknik
+  ini pada layanan tanpa izin.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - hashes.txt
+  - wordlist.txt
+  - README.txt
+  notes: Hash SHA-256 tanpa salt untuk beberapa akun sintetis. Password admin_keuangan adalah token flag
+    itu sendiri yang ada di wordlist.txt.
+flag:
+  format: LKS{...}
+  description: Password admin_keuangan yang berhasil dicocokkan dengan hash SHA-256-nya, dibungkus format
+    LKS{...}.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

@@ -1,0 +1,67 @@
+id: 26-web-ssrf-preview
+day: 26
+slug: web-ssrf-preview
+title: SSRF URL Preview ke Metadata Internal
+subtitle: Manfaatkan fetcher loopback yang menambahkan header internal untuk membaca flag.
+category: web
+domain: Offensive Web
+difficulty: medium
+estimated_minutes: 35
+base_points: 200
+skills:
+- SSRF
+- Analisis alur request server
+- Eksplorasi API
+prerequisites:
+- HTTP dasar
+- curl/requests
+objectives:
+- Kenali endpoint internal yang hanya dapat diakses oleh fetcher dengan header khusus.
+- Arahkan URL preview ke endpoint internal pada port lab yang sama untuk memperoleh flag.
+success_criteria:
+- Flag LKS{...} dari secret_flag melalui SSRF terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Batasi tujuan fetcher dengan allowlist domain dan tolak alamat loopback/privat/link-local setelah resolve
+  DNS.
+- Jangan mengandalkan header internal yang dapat ditambahkan oleh fetcher; gunakan autentikasi antar layanan
+  yang kuat.
+- Nonaktifkan/isolasi endpoint metadata internal dan terapkan egress default-deny.
+reflection_questions:
+- Mengapa header internal yang ditambahkan fetcher dapat disalahgunakan?
+- Bagaimana cara mencegah SSRF ke metadata cloud (169.254.169.254) dan loopback?
+tags:
+- web
+- ssrf
+- flask
+- metadata
+safe_scope: Hanya layanan lab loopback ini. Egress internet dinonaktifkan; jangan mencoba mengakses alamat
+  di luar 127.0.0.1.
+runtime:
+  type: service
+  isolation: Layanan Python/Flask bind 127.0.0.1 pada port dinamis; proses anak punya PGID sendiri.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: http
+  service: web_ssrf/server.py
+  health:
+    type: http
+    path: /healthz
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - README.txt
+  notes: Layanan Flask lokal dengan POST /api/fetch. Fetcher menambahkan header X-Internal-Client sehingga
+    dapat mengakses /internal/metadata yang menolak permintaan langsung.
+flag:
+  format: LKS{...}
+  description: Field secret_flag pada respons /internal/metadata yang diambil melalui POST /api/fetch
+    ke layanan lab itu sendiri.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

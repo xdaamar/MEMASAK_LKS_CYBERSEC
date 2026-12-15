@@ -1,0 +1,17 @@
+challenge_id: 10-web-jwt-weak-secret
+hints:
+- level: 1
+  title: Dekode token
+  body: Login lalu pecah token pada titik. Bagian pertama header, kedua payload JSON base64url, ketiga
+    tanda tangan HMAC-SHA256.
+  cost: 20
+- level: 2
+  title: Crack offline
+  body: Untuk setiap kata di wordlist.txt hitung HMAC-SHA256(secret, header.payload) lalu bandingkan dengan
+    tanda tangan. Tidak perlu mengirim tebakan ke server.
+  cost: 30
+- level: 3
+  title: Palsukan token
+  body: Setelah secret ditemukan, buat payload dengan role admin dan exp masih berlaku, base64url-kan
+    header.payload, lalu HMAC dengan secret dan kirim sebagai Bearer ke /api/admin.
+  cost: 40

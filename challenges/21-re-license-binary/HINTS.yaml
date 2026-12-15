@@ -1,0 +1,17 @@
+challenge_id: 21-re-license-binary
+hints:
+- level: 1
+  title: Amati perilaku
+  body: Jalankan binary tanpa argumen lalu ketik beberapa kode. Gunakan strings/objdump/Ghidra untuk melihat
+    pemeriksaan panjang dan perbandingan byte.
+  cost: 20
+- level: 2
+  title: Pahami obfuscation
+  body: Panjang kode 29 karakter (format LKS{...}). Setiap karakter di-XOR 0x5A lalu dibandingkan dengan
+    array enc 29 byte di bagian data/.rodata.
+  cost: 30
+- level: 3
+  title: Pulihkan kode
+  body: Ambil 29 byte tabel enc (mis. dari objdump -s -j .rodata license_check atau debugger), XOR masing-masing
+    dengan 0x5A untuk memperoleh flag lengkap, lalu uji ./license_check 'LKS{...}'.
+  cost: 40

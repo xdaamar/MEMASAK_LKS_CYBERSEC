@@ -1,0 +1,15 @@
+challenge_id: 05-web-idor-invoice
+hints:
+- level: 1
+  title: Mulai dari sesi sendiri
+  body: Login dulu dan periksa /api/me. Perhatikan ID numerik pengguna dan pola endpoint /api/profile/<id>.
+  cost: 10
+- level: 2
+  title: Ubah objek
+  body: Coba ganti ID pada endpoint profil ke ID lain di sekitar ID milikmu sambil membawa cookie sesi
+    dari login.
+  cost: 15
+- level: 3
+  title: ID tetangga
+  body: Akun peserta ber-ID 1001; bendahara ber-ID 1002. Bandingkan respons /api/profile/1001 dan /api/profile/1002.
+  cost: 20

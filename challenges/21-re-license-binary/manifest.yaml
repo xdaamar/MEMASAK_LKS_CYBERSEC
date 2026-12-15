@@ -1,0 +1,64 @@
+id: 21-re-license-binary
+day: 21
+slug: re-license-binary
+title: Reverse Engineering Pemeriksa Lisensi
+subtitle: Bongkar tabel lisensi ter-obfuscate XOR 0x5A pada binary yang sudah di-strip.
+category: reverse_engineering
+domain: Reverse Engineering
+difficulty: medium
+estimated_minutes: 40
+base_points: 200
+skills:
+- Reverse engineering binary
+- Analisis XOR
+- objdump/strings
+prerequisites:
+- Dasar assembly x86_64
+- Membaca ELF
+- Python
+objectives:
+- Lokalisasi pemeriksaan panjang dan loop perbandingan pada binary ter-strip.
+- Pulihkan tabel target yang diobfuscate dan verifikasi kode lisensi.
+success_criteria:
+- Flag LKS{...} yang juga diterima sebagai kode lisensi oleh binary terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Jangan mengandalkan obfuscation statis (XOR konstan) sebagai kontrol keamanan lisensi.
+- Gunakan verifikasi kriptografis asimetris (tanda tangan digital) untuk lisensi.
+- Obfuskasi dan packing hanya lapisan tambahan, bukan pengganti desain aman.
+reflection_questions:
+- Mengapa XOR dengan konstanta tunggal mudah dipulihkan?
+- Bagaimana tanda tangan digital mengatasi masalah patch binary license check?
+tags:
+- re
+- license
+- xor
+- elf
+safe_scope: Binary sintetis offline di workspace. Tidak ada server lisensi atau layanan eksternal.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - license_check
+  - README.txt
+  notes: Binary ELF x86_64 yang di-strip dengan tabel 29 byte di .rodata (setiap byte = karakter flag
+    XOR 0x5A). Input valid adalah flag LKS{...} itu sendiri.
+flag:
+  format: LKS{...}
+  description: Kode lisensi berupa flag LKS{...} yang diterima binary; diperoleh dengan membalik XOR 0x5A
+    pada tabel enc.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

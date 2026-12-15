@@ -1,0 +1,16 @@
+challenge_id: 13-crypto-rsa-low-exponent
+hints:
+- level: 1
+  title: Baca parameter
+  body: public_key.json memakai RSA tanpa padding dengan e=3 dan pesan jauh lebih pendek dari n.
+  cost: 20
+- level: 2
+  title: Modulus tidak aktif
+  body: Karena m^3 < n, ciphertext c sama persis dengan m^3 tanpa pengurangan modulo. Kamu hanya butuh
+    akar kubik.
+  cost: 30
+- level: 3
+  title: Akar eksak
+  body: Gunakan integer cube root (mis. binary search atau gmpy2.iroot) pada ciphertext.txt, lalu long_to_bytes
+    big-endian dan baca LKS{...}.
+  cost: 40

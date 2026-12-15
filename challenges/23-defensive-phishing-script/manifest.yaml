@@ -1,0 +1,63 @@
+id: 23-defensive-phishing-script
+day: 23
+slug: defensive-phishing-script
+title: Analisis Skrip Phishing Inert
+subtitle: Bedah lampiran JavaScript berbahaya secara statis dan pulihkan payload ter-encode.
+category: defensive
+domain: Defensive Operations
+difficulty: easy
+estimated_minutes: 25
+base_points: 100
+skills:
+- Analisis phishing
+- Analisis statis JavaScript
+- Hex decoding
+prerequisites:
+- Membaca JavaScript dasar
+- Python
+objectives:
+- Kenali indikator phishing dari email dan lampiran tanpa menjalankannya.
+- Ekstrak dan decode payload untuk memperoleh flag.
+success_criteria:
+- Flag LKS{...} hasil decode string hex terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Blokir lampiran .js/.hta/.scr pada email dan arahkan ke sandbox analisis.
+- Terapkan pelatihan kesadaran phishing dan verifikasi pengirim di luar kanal email.
+- Gunakan email gateway dengan deteksi tautan/domain .invalid baru dan attachment policy.
+reflection_questions:
+- Kenapa analisis statis lebih aman daripada menjalankan lampiran phishing?
+- Indikator apa pada email.eml yang paling mencurigakan?
+tags:
+- defensive
+- phishing
+- javascript
+- static-analysis
+safe_scope: Berkas email dan JavaScript sintetis yang inert. Jangan menjalankan lampiran di mesin nyata
+  atau mengunjungi domain di dalamnya.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - invoice_update.js
+  - email.eml
+  notes: Lampiran JS inert untuk analisis statis (tidak melakukan koneksi). Flag disimpan sebagai string
+    hex di variabel _0x4a.
+flag:
+  format: LKS{...}
+  description: String hex pada variabel _0x4a di invoice_update.js yang di-decode menjadi flag LKS{...}.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

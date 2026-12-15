@@ -1,0 +1,61 @@
+id: 12-crypto-xor-repeating
+day: 12
+slug: crypto-xor-repeating
+title: XOR Berulang dengan Prefix Diketahui
+subtitle: Pulihkan kunci XOR dari prefix yang diketahui, dekripsi, dan ambil token.
+category: crypto
+domain: Kriptografi
+difficulty: easy
+estimated_minutes: 30
+base_points: 100
+skills:
+- XOR cipher
+- Known-plaintext attack
+- Manipulasi byte Python
+prerequisites:
+- Dasar operator XOR
+- Membaca file biner di Python
+objectives:
+- Pulihkan kunci berulang dengan meng-XOR ciphertext dan prefix yang diketahui.
+- Dekripsi seluruh ciphertext dan temukan flag.
+success_criteria:
+- Flag LKS{...} hasil dekripsi XOR terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Jangan memakai XOR dengan kunci pendek berulang sebagai enkripsi; gunakan stream cipher/MAC yang dirancang
+  benar (AES-GCM/ChaCha20-Poly1305).
+- Hindari header plaintext konstan yang dapat mempermudah known-plaintext attack.
+reflection_questions:
+- Bagaimana mengetahui panjang kunci dari hasil XOR prefix?
+- Mengapa XOR dengan kunci berulang tidak aman meski kuncinya tampak acak?
+tags:
+- crypto
+- xor
+- known-plaintext
+safe_scope: Latihan offline dengan ciphertext sintetis. Tidak ada target jaringan.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - ciphertext.bin
+  - known_prefix.txt
+  notes: Ciphertext biner hasil XOR plaintext dengan kunci pendek berulang. known_prefix.txt berisi byte
+    awal plaintext.
+flag:
+  format: LKS{...}
+  description: Token LKS{...} di dalam plaintext setelah mendekripsi ciphertext.bin dengan kunci XOR berulang.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

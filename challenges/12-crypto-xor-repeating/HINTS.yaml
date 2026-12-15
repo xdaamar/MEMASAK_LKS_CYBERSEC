@@ -1,0 +1,17 @@
+challenge_id: 12-crypto-xor-repeating
+hints:
+- level: 1
+  title: Sifat XOR
+  body: ciphertext.bin adalah XOR plaintext dengan kunci berulang. known_prefix.txt memberi 23 byte awal
+    plaintext.
+  cost: 10
+- level: 2
+  title: Pulihkan kunci
+  body: XOR-kan 8 byte pertama ciphertext dengan 8 byte pertama prefix. Karena kunci lebih pendek, hasilnya
+    memperlihatkan pola kunci yang berulang.
+  cost: 15
+- level: 3
+  title: Dekripsi
+  body: Kunci berulangnya adalah 8 byte 'dapur26!'. XOR seluruh ciphertext dengan kunci siklik lalu cari
+    LKS{...}.
+  cost: 20

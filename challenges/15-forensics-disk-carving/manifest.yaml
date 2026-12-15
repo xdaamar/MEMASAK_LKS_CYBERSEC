@@ -1,0 +1,62 @@
+id: 15-forensics-disk-carving
+day: 15
+slug: forensics-disk-carving
+title: Carving Arsip dari Citra Disk
+subtitle: Temukan arsip ZIP yang dihapus/tertanam di dalam data acak dan ambil flag.
+category: forensics
+domain: Digital Forensics
+difficulty: easy
+estimated_minutes: 30
+base_points: 100
+skills:
+- File carving
+- Analisis signature
+- Ekstraksi ZIP
+prerequisites:
+- Dasar struktur file ZIP
+- Python atau binwalk
+objectives:
+- Temukan signature ZIP di dalam citra biner yang tidak memiliki tabel partisi valid.
+- Ekstrak arsip yang tepat dan abaikan decoy.
+success_criteria:
+- Flag LKS{...} dari arsip/flag.txt terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Hapus data sensitif dengan penghancuran aman (overwrite) atau enkripsi penuh disk sebelum disposal.
+- Terapkan retensi dan klasifikasi data; jangan menyimpan arsip rahasia di area sementara.
+- Gunakan tool forensik untuk memverifikasi penghapusan pada media yang akan dipindahkan.
+reflection_questions:
+- Mengapa menghapus file biasa tidak menghilangkan data dari disk?
+- Bagaimana kamu membedakan arsip decoy dan arsip target tanpa mengekstrak semuanya sembarangan?
+tags:
+- forensics
+- carving
+- zip
+- disk
+safe_scope: Citra disk sintetis offline. Tidak ada partisi atau data nyata; jangan mount image ke sistem
+  host.
+runtime:
+  type: artifact
+  isolation: Artefak offline di workspace lokal; tanpa service, VM, atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - disk.img
+  notes: Citra disk sintetis berisi data acak dan dua arsip ZIP tertanam (decoy dan asli). Gunakan carving
+    berbasis signature, bukan mount.
+flag:
+  format: LKS{...}
+  description: Isi arsip/flag.txt di dalam arsip ZIP asli yang di-carve dari disk.img.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

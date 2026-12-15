@@ -1,0 +1,17 @@
+challenge_id: 07-web-ssti-preview
+hints:
+- level: 1
+  title: Uji evaluasi
+  body: Kirim `{{ 7*7 }}` sebagai template. Jika hasilnya 49, input dirender sebagai template Jinja2,
+    bukan teks biasa.
+  cost: 20
+- level: 2
+  title: Jelajahi objek Jinja2
+  body: Objek seperti cycler atau lipsum memiliki atribut __init__.__globals__ yang membuka namespace
+    modul, termasuk modul os.
+  cost: 30
+- level: 3
+  title: Payload environment
+  body: Kirim template `{{ cycler.__init__.__globals__.os.environ.get('LAB_FLAG') }}` ke /api/preview;
+    flag muncul di field rendered.
+  cost: 40

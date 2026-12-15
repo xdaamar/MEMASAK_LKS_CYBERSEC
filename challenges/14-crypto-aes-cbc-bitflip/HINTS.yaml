@@ -1,0 +1,17 @@
+challenge_id: 14-crypto-aes-cbc-bitflip
+hints:
+- level: 1
+  title: Dekripsi CBC
+  body: 'Untuk blok pertama berlaku P1 = D(C1) XOR IV. Kamu tidak perlu tahu kunci untuk mengubah P1:
+    cukup ubah IV.'
+  cost: 30
+- level: 2
+  title: Rumus bit-flip
+  body: IV_baru = IV_lama XOR P1_lama XOR P1_baru. Hanya posisi 5–9 yang berubah karena 'guest' dan 'admin'
+    sama panjang (5 huruf) dan sejajar.
+  cost: 45
+- level: 3
+  title: Terapkan
+  body: XOR 5 byte IV pada offset 5..9 dengan bytes(a^b for a,b in zip(b'guest', b'admin')). Kirim IV
+    baru dan ciphertext asli ke /api/flag.
+  cost: 60

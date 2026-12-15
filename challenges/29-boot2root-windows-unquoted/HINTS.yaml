@@ -1,0 +1,17 @@
+challenge_id: 29-boot2root-windows-unquoted
+hints:
+- level: 1
+  title: Periksa layanan
+  body: Jalankan simulator Windows, lalu periksa layanan dengan 'sc query' dan 'sc qc BackupSvc'. Perhatikan
+    BINARY_PATH_NAME yang mengandung spasi tanpa tanda kutip.
+  cost: 20
+- level: 2
+  title: Lokasi pembajakan
+  body: Path layanan C:\Program Files\Backup Tool\backup.exe tanpa kutip membuat Windows mencoba C:\Program.exe
+    lebih dulu. Cek dengan icacls C:\ apakah user dapat menulis di root drive.
+  cost: 30
+- level: 3
+  title: Pasang payload dan picu
+  body: Ada payload C:\Users\player\evil.bat. Jalankan 'copy C:\Users\player\evil.bat C:\Program.exe',
+    lalu 'sc start BackupSvc', kemudian 'type C:\Temp\flag.txt'.
+  cost: 40

@@ -1,0 +1,66 @@
+id: 05-web-idor-invoice
+day: 5
+slug: web-idor-invoice
+title: IDOR Portal Tiket Magang
+subtitle: Ambil catatan audit bendahara lewat objek profil yang tidak diotorisasi.
+category: web
+domain: Offensive Web
+difficulty: easy
+estimated_minutes: 30
+base_points: 100
+skills:
+- Eksplorasi API REST
+- IDOR/BOLA
+- Analisis sesi cookie
+prerequisites:
+- HTTP & JSON
+- curl atau Python requests
+objectives:
+- Autentikasi sebagai peserta memakai akun demo, lalu amati identitas dan endpoint profil.
+- Akses profil milik akun bendahara untuk memperoleh catatan rahasia.
+success_criteria:
+- Flag LKS{...} dari invoice_note profil akun non-peserta terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- 'Terapkan pemeriksaan otorisasi tingkat objek: cocokkan ID yang diminta dengan identitas sesi atau peran.'
+- Gunakan ID acak/non-enumerable atau tetap validasi akses di server.
+- Catat dan alarm akses berulang ke objek pengguna lain (akses ditolak).
+reflection_questions:
+- Apa perbedaan authentication dan authorization pada kasus ini?
+- Mengapa cookie sesi saja tidak cukup untuk melindungi endpoint profil?
+tags:
+- web
+- idor
+- api
+- flask
+- otorisasi
+safe_scope: Target hanya layanan lab lokal 127.0.0.1 yang dijalankan platform di workspace challenge ini.
+  Data sintetis; jangan arahkan teknik ke layanan lain.
+runtime:
+  type: service
+  isolation: Layanan Python/Flask bind 127.0.0.1 pada port dinamis; proses anak punya PGID sendiri.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: http
+  service: web_idor/server.py
+  health:
+    type: http
+    path: /healthz
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - README.txt
+  notes: Layanan Flask lokal dengan SQLite di workspace private. Start lab untuk mendapatkan target_url
+    127.0.0.1 lalu eksplorasi API dengan curl/requests.
+flag:
+  format: LKS{...}
+  description: Catatan audit internal pada profil bendahara; diperoleh dari endpoint profil yang tidak
+    memeriksa kepemilikan objek.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

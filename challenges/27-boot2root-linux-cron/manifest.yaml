@@ -1,0 +1,67 @@
+id: 27-boot2root-linux-cron
+day: 27
+slug: boot2root-linux-cron
+title: 'Boot2Root Linux 1: Cron Script Writable'
+subtitle: Simulasi offline eskalasi lewat skrip cron yang dapat ditulis semua user.
+category: boot2root
+domain: Boot2Root
+difficulty: medium
+estimated_minutes: 45
+base_points: 200
+skills:
+- Audit Linux lokal
+- Eksploitasi cron writable
+- Privilege escalation
+prerequisites:
+- Perintah dasar Linux
+- Konsep izin file & cron
+objectives:
+- Audit filesystem simulasi untuk menemukan jalur eskalasi dari user player ke root.
+- Timpa skrip yang dijalankan root melalui cron dan baca flag hasil simulasi.
+success_criteria:
+- Flag LKS{...} dari /tmp/flag_out di simulator terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Pastikan skrip yang dijalankan root/cron dimiliki root dan tidak dapat ditulis grup/lain (0755).
+- Direktori induk skrip juga harus tidak writable oleh user biasa; gunakan path absolut dan kepemilikan
+  ketat.
+- Monitor perubahan skrip cron dengan auditd/integrity monitoring dan tinjau jadwal cron secara berkala.
+reflection_questions:
+- Kenapa mode 0777 pada skrip cron adalah eskalasi penuh ke root?
+- Mengapa direktori induk yang writable juga berbahaya meski skripnya 0755?
+tags:
+- boot2root
+- linux
+- cron
+- privilege-escalation
+- simulasi
+safe_scope: Simulator Python offline deterministik di workspace lab; bukan VM dan tidak menyentuh sistem
+  host. Panduan VM bersifat opsional dan tidak dijalankan platform.
+runtime:
+  type: guided
+  isolation: Simulator Python offline deterministik; tidak mengakses sistem nyata atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: true
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: boot2root_sim.py
+lab:
+  files:
+  - boot2root_sim.py
+  - README_GUIDED.md
+  - VM_GUIDE.md
+  notes: 'Simulasi offline jujur (bukan VM nyata) dengan filesystem virtual: /opt/backup/run.sh mode 0777
+    dijalankan root tiap menit lewat cron. Jalankan dengan python3 boot2root_sim.py.'
+flag:
+  format: LKS{...}
+  description: Isi /root/flag.txt yang disalin ke /tmp/flag_out ketika cron root mensimulasikan eksekusi
+    run.sh yang telah ditimpa.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

@@ -1,0 +1,17 @@
+challenge_id: 11-crypto-vigenere-crib
+hints:
+- level: 1
+  title: Sifat cipher
+  body: Vigenere hanya menggeser huruf A–Z; spasi, tanda baca, dan digit tidak berubah. Baris pertama
+    adalah judul standar LAPORAN RAHASIA HARIAN.
+  cost: 10
+- level: 2
+  title: Pulihkan kunci dari crib
+  body: Kurangkan setiap huruf ciphertext baris pertama dengan huruf crib yang sejajar (mod 26). Hasilnya
+    adalah potongan kunci yang akan berulang.
+  cost: 15
+- level: 3
+  title: Dekripsi penuh
+  body: Kunci yang berulang adalah DAPUR. Dekripsi seluruh ciphertext dengan mengurangkan kunci siklik,
+    lalu cari baris TOKEN LATIHAN.
+  cost: 20

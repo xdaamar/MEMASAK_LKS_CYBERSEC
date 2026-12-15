@@ -1,0 +1,17 @@
+challenge_id: 27-boot2root-linux-cron
+hints:
+- level: 1
+  title: Mulai dari help
+  body: Ini simulator offline. Jalankan python3 boot2root_sim.py, ketik help, lalu periksa izin file dengan
+    ls -la dan baca /etc/crontab.
+  cost: 20
+- level: 2
+  title: Temukan jalur eskalasi
+  body: Skrip /opt/backup/run.sh dijalankan root setiap menit lewat cron, tetapi mode-nya 0777 sehingga
+    dapat ditimpa user player.
+  cost: 30
+- level: 3
+  title: Timpa dan picu
+  body: Timpa run.sh dengan 'cp /root/flag.txt /tmp/flag_out' (mis. echo "cp /root/flag.txt /tmp/flag_out"
+    > /opt/backup/run.sh), jalankan 'sleep 60' agar cron root dieksekusi, lalu 'cat /tmp/flag_out'.
+  cost: 40

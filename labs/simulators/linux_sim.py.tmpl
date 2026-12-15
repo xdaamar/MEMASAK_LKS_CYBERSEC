@@ -1,0 +1,443 @@
+#!/usr/bin/env python3
+"""SIMULASI OFFLINE BOOT2ROOT LINUX — bukan VM Linux nyata.
+
+Latihan ini meniru pemeriksaan izin file dan eskalasi hak akses secara deterministik
+di dalam proses Python. Tidak ada akses sistem nyata, tidak ada jaringan.
+Gunakan `python3 boot2root_sim.py` untuk mode interaktif atau
+`python3 boot2root_sim.py --script perintah.txt` untuk mode skrip.
+"""
+
+from __future__ import annotations
+
+import posixpath
+import shlex
+import sys
+
+CONFIG = __CONFIG__
+
+FLAG = "".join(chr(b ^ 0x5A) for b in CONFIG["flag_xor"])
+MODE = CONFIG["mode"]
+
+
+def _materialize(text: str) -> str:
+    if text == "__FLAG__":
+        return FLAG
+    return text
+
+
+def _default_dir_mode(path: str) -> int:
+    if path == "/root":
+        return 0o700
+    if path == "/tmp":
+        return 0o1777
+    if path == "/home/player":
+        return 0o755
+    return 0o755
+
+
+class Sim:
+    def __init__(self) -> None:
+        self.fs = {}
+        self.uid = 1000
+        self.cwd = "/home/player"
+        self._ensure_dir("/", "root", 0o755)
+        for path, meta in CONFIG["files"].items():
+            self._ensure_parents(path)
+            self.fs[path] = {
+                "type": "file",
+                "owner": meta.get("owner", "root"),
+                "mode": int(meta.get("mode", 0o644)),
+                "content": meta["content"],
+                "suid": bool(meta.get("suid", False)),
+            }
+
+    # ---------- filesystem primitives ----------
+    def _ensure_dir(self, path: str, owner: str = "root", mode: int | None = None) -> None:
+        if path not in self.fs:
+            self.fs[path] = {
+                "type": "dir",
+                "owner": owner,
+                "mode": _default_dir_mode(path) if mode is None else mode,
+                "content": "",
+                "suid": False,
+            }
+
+    def _ensure_parents(self, path: str) -> None:
+        parent = posixpath.dirname(path)
+        chain = []
+        while parent and parent not in self.fs and parent != "/":
+            chain.append(parent)
+            parent = posixpath.dirname(parent)
+        for item in reversed(chain):
+            if item == "/home/player":
+                self._ensure_dir(item, "player", 0o755)
+            elif "/home/player/" in item:
+                self._ensure_dir(item, "player", 0o755)
+            elif item == "/tmp":
+                self._ensure_dir(item, "root", 0o1777)
+            else:
+                self._ensure_dir(item, "root", _default_dir_mode(item))
+        self._ensure_dir("/", "root", 0o755)
+
+    def _user(self) -> str:
+        return "root" if self.uid == 0 else "player"
+
+    def _mode_str(self, entry: dict, is_dir: bool) -> str:
+        mode = entry["mode"]
+        bits = [
+            "r" if mode & 0o400 else "-",
+            "w" if mode & 0o200 else "-",
+            "x" if mode & 0o100 else "-",
+            "r" if mode & 0o040 else "-",
+            "w" if mode & 0o020 else "-",
+            "x" if mode & 0o010 else "-",
+            "r" if mode & 0o004 else "-",
+            "w" if mode & 0o002 else "-",
+            "x" if mode & 0o001 else "-",
+        ]
+        if entry.get("suid"):
+            bits[2] = "s" if mode & 0o100 else "S"
+        return ("d" if is_dir else "-") + "".join(bits)
+
+    def _bit(self, entry: dict, owner_bit: int, other_bit: int) -> bool:
+        if self.uid == 0:
+            return True
+        if entry["owner"] == self._user():
+            return bool(entry["mode"] & owner_bit)
+        return bool(entry["mode"] & other_bit)
+
+    def _can_traverse_dir(self, path: str) -> bool:
+        """Butuh bit x pada setiap komponen direktori (termasuk path itu sendiri)."""
+        if self.uid == 0:
+            return True
+        parts = [p for p in path.split("/") if p]
+        current = ""
+        for part in parts:
+            current = current + "/" + part
+            entry = self.fs.get(current)
+            if not entry:
+                return True
+            if not self._bit(entry, 0o100, 0o001):
+                return False
+        return True
+
+    def _can_traverse_parent(self, path: str) -> bool:
+        parent = posixpath.dirname(path) or "/"
+        return self._can_traverse_dir(parent)
+
+    def _can_read(self, path: str) -> bool:
+        if not self._can_traverse_parent(path):
+            return False
+        entry = self.fs.get(path)
+        if not entry:
+            return False
+        return self._bit(entry, 0o400, 0o004)
+
+    def _can_write_existing(self, path: str) -> bool:
+        if not self._can_traverse_parent(path):
+            return False
+        entry = self.fs.get(path)
+        if not entry:
+            return False
+        return self._bit(entry, 0o200, 0o002)
+
+    def _can_create(self, path: str) -> bool:
+        parent = posixpath.dirname(path)
+        if not self._can_traverse_dir(parent):
+            return False
+        entry = self.fs.get(parent)
+        if not entry or entry["type"] != "dir":
+            return False
+        return self._bit(entry, 0o300, 0o003)
+
+    def resolve(self, raw: str) -> str:
+        if not raw:
+            return self.cwd
+        if raw == "~":
+            return "/home/player"
+        if raw.startswith("~/"):
+            raw = "/home/player/" + raw[2:]
+        if not raw.startswith("/"):
+            raw = posixpath.join(self.cwd, raw)
+        return posixpath.normpath(raw)
+
+    # ---------- commands ----------
+    def cmd_ls(self, args: list[str]) -> str:
+        flags = "".join(a for a in args if a.startswith("-") and a != "-")
+        targets = [a for a in args if not (a.startswith("-") and a != "-")]
+        target = self.resolve(targets[-1] if targets else ".")
+        if not self._can_traverse_parent(target):
+            return f"ls: cannot access '{target}': Permission denied"
+        entry = self.fs.get(target)
+        if not entry:
+            return f"ls: cannot access '{target}': No such file or directory"
+        if entry["type"] == "file":
+            if "l" in flags:
+                return f"{self._mode_str(entry, False)} 1 {entry['owner']} {entry['owner']} {len(_materialize(entry['content'])):5d} {posixpath.basename(target)}"
+            return posixpath.basename(target)
+        if not self._bit(entry, 0o400, 0o004):
+            return f"ls: cannot open directory '{target}': Permission denied"
+        names = sorted(
+            name
+            for name in {posixpath.basename(p) for p in self.fs if posixpath.dirname(p) == target}
+            if "a" in flags or not name.startswith(".")
+        )
+        if not names:
+            return ""
+        if "l" in flags:
+            lines = [f"total {len(names) * 4}"]
+            for name in names:
+                full = posixpath.join(target, name)
+                item = self.fs[full]
+                size = 4096 if item["type"] == "dir" else len(_materialize(item["content"]))
+                lines.append(
+                    f"{self._mode_str(item, item['type'] == 'dir')} 1 {item['owner']} {item['owner']} {size:5d} {name}"
+                )
+            return "\n".join(lines)
+        return "  ".join(names)
+
+    def cmd_cat(self, args: list[str]) -> str:
+        if not args:
+            return "cat: missing operand"
+        out = []
+        for raw in args:
+            path = self.resolve(raw)
+            entry = self.fs.get(path)
+            if not entry or entry["type"] != "file":
+                out.append(f"cat: {raw}: No such file or directory")
+                continue
+            if not self._can_read(path):
+                out.append(f"cat: {raw}: Permission denied")
+                continue
+            out.append(_materialize(entry["content"]).rstrip("\n"))
+        return "\n".join(out)
+
+    def cmd_cp(self, args: list[str], quiet: bool = False) -> str:
+        if len(args) < 2:
+            return "cp: missing destination file operand"
+        src = self.resolve(args[0])
+        dst = self.resolve(args[1])
+        sentry = self.fs.get(src)
+        if not sentry or sentry["type"] != "file":
+            return f"cp: cannot stat '{args[0]}': No such file or directory"
+        if not self._can_read(src):
+            return f"cp: cannot open '{args[0]}' for reading: Permission denied"
+        self._ensure_parents(dst)
+        parent = self.fs.get(posixpath.dirname(dst))
+        if not parent or parent["type"] != "dir":
+            return f"cp: cannot create regular file '{args[1]}': No such file or directory"
+        if dst in self.fs and self.fs[dst]["type"] == "dir":
+            dst = posixpath.join(dst, posixpath.basename(src))
+        if dst in self.fs:
+            if not self._can_write_existing(dst):
+                return f"cp: cannot create regular file '{args[1]}': Permission denied"
+        else:
+            if not self._can_create(dst):
+                return f"cp: cannot create regular file '{args[1]}': Permission denied"
+        self.fs[dst] = {
+            "type": "file",
+            "owner": self._user() if self.uid == 0 else "root",
+            "mode": 0o644,
+            "content": sentry["content"],
+            "suid": False,
+        }
+        return ""
+
+    def cmd_chmod(self, args: list[str]) -> str:
+        if len(args) < 2:
+            return "chmod: missing operand"
+        try:
+            mode = int(args[0], 8)
+        except ValueError:
+            return f"chmod: invalid mode: '{args[0]}'"
+        path = self.resolve(args[1])
+        entry = self.fs.get(path)
+        if not entry:
+            return f"chmod: cannot access '{args[1]}': No such file or directory"
+        if self.uid != 0 and entry["owner"] != self._user():
+            return f"chmod: changing permissions of '{args[1]}': Operation not permitted"
+        entry["mode"] = mode
+        return ""
+
+    def _write_file(self, path: str, text: str, append: bool) -> str:
+        self._ensure_parents(path)
+        parent = self.fs.get(posixpath.dirname(path))
+        if not parent or parent["type"] != "dir":
+            return f"bash: {path}: No such file or directory"
+        if path in self.fs:
+            entry = self.fs[path]
+            if entry["type"] != "file":
+                return f"bash: {path}: Is a directory"
+            if not self._can_write_existing(path):
+                return f"bash: {path}: Permission denied"
+            if append:
+                entry["content"] = entry["content"] + text
+            else:
+                entry["content"] = text
+            return ""
+        if not self._can_create(path):
+            return f"bash: {path}: Permission denied"
+        self.fs[path] = {
+            "type": "file",
+            "owner": self._user(),
+            "mode": 0o644,
+            "content": text,
+            "suid": False,
+        }
+        return ""
+
+    def _run_root_script(self) -> None:
+        script = self.fs.get("/opt/backup/run.sh")
+        if not script or script["type"] != "file":
+            return
+        saved_uid, saved_cwd = self.uid, self.cwd
+        self.uid = 0
+        self.cwd = "/opt/backup"
+        try:
+            for raw_line in _materialize(script["content"]).splitlines():
+                line = raw_line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                self._exec_line(line, from_root_script=True)
+        finally:
+            self.uid, self.cwd = saved_uid, saved_cwd
+
+    def _exec_line(self, line: str, from_root_script: bool = False) -> str:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            return ""
+        if stripped.startswith("echo "):
+            rest = stripped[5:].strip()
+            for op in (">>", ">"):
+                if op in rest:
+                    text_part, target_part = rest.split(op, 1)
+                    text_part = text_part.strip()
+                    if len(text_part) >= 2 and text_part[0] == text_part[-1] and text_part[0] in "'\"":
+                        text_part = text_part[1:-1]
+                    target = self.resolve(target_part.strip())
+                    return self._write_file(target, text_part + "\n", append=(op == ">>"))
+            return rest
+        try:
+            parts = shlex.split(stripped)
+        except ValueError as exc:
+            return f"bash: {exc}"
+        if not parts:
+            return ""
+        cmd, args = parts[0], parts[1:]
+        if cmd in ("exit", "quit"):
+            return "__EXIT__"
+        if cmd == "help":
+            return (
+                "Perintah simulasi: ls [-la] [path], cat <file>, pwd, cd <dir>, whoami, id,\n"
+                "find <path> -perm -4000, sudo -l, sudo <cmd>, echo <teks> > <file> (atau >>),\n"
+                "cp <src> <dst>, chmod <mode> <file>, sleep <detik>, exit"
+            )
+        if cmd == "pwd":
+            return self.cwd
+        if cmd == "cd":
+            target = self.resolve(args[0] if args else "~")
+            entry = self.fs.get(target)
+            if not entry or entry["type"] != "dir":
+                return f"cd: {args[0] if args else ''}: No such file or directory"
+            if not self._can_traverse_dir(target):
+                return f"cd: {args[0]}: Permission denied"
+            self.cwd = target
+            return ""
+        if cmd == "whoami":
+            return self._user()
+        if cmd == "id":
+            if self.uid == 0:
+                return "uid=0(root) gid=0(root) groups=0(root)"
+            return "uid=1000(player) gid=1000(player) groups=1000(player)"
+        if cmd == "ls":
+            return self.cmd_ls(args)
+        if cmd == "cat":
+            return self.cmd_cat(args)
+        if cmd == "cp":
+            return self.cmd_cp(args)
+        if cmd == "chmod":
+            return self.cmd_chmod(args)
+        if cmd == "find":
+            path = self.resolve(args[0]) if args and not args[0].startswith("-") else self.cwd
+            if "4000" in " ".join(args):
+                found = []
+                for p, e in sorted(self.fs.items()):
+                    if e["type"] == "file" and e.get("suid") and (p == path or p.startswith(path.rstrip("/") + "/")):
+                        if self._can_traverse_parent(p):
+                            found.append(p)
+                return "\n".join(found)
+            listing = []
+            for p, e in sorted(self.fs.items()):
+                if e["type"] == "file" and (p == path or p.startswith(path.rstrip("/") + "/")):
+                    listing.append(p)
+            return "\n".join(listing)
+        if cmd == "sudo":
+            if args and args[0] == "-l":
+                if MODE == "sudo_less":
+                    return (
+                        "Matching Defaults entries for player on target:\n"
+                        "    env_reset, mail_badpass\n"
+                        "User player may run the following commands on target:\n"
+                        "    (root) NOPASSWD: /usr/bin/less"
+                    )
+                return "Sorry, user player may not run sudo on target."
+            if MODE == "sudo_less" and len(args) >= 2 and args[0] in ("less", "/usr/bin/less"):
+                target = self.resolve(args[-1])
+                entry = self.fs.get(target)
+                if not entry or entry["type"] != "file":
+                    return f"less: {args[-1]}: No such file or directory"
+                # less dijalankan sebagai root: membaca tanpa cek izin user.
+                return _materialize(entry["content"]).rstrip("\n")
+            return "sudo: izin ditolak atau password salah"
+        if cmd == "sleep":
+            try:
+                seconds = int(args[0]) if args else 0
+            except ValueError:
+                seconds = 0
+            if MODE == "cron" and seconds >= 60:
+                self._run_root_script()
+                return "[sim] satu menit berlalu: cron root menjalankan /opt/backup/run.sh"
+            return ""
+        if cmd == "echo":
+            joined = " ".join(args)
+            if len(joined) >= 2 and joined[0] == joined[-1] and joined[0] in "'\"":
+                joined = joined[1:-1]
+            return joined
+        return f"{cmd}: command not found (simulasi offline; ketik help)"
+
+
+def main() -> int:
+    sim = Sim()
+    args = sys.argv[1:]
+    if args and args[0] in ("--help", "-h"):
+        print(__doc__)
+        return 0
+    if len(args) >= 2 and args[0] == "--script":
+        with open(args[1], "r", encoding="utf-8") as handle:
+            for raw in handle:
+                line = raw.rstrip("\n")
+                if not line.strip() or line.strip().startswith("#"):
+                    continue
+                result = sim._exec_line(line)
+                if result == "__EXIT__":
+                    break
+                if result:
+                    print(result)
+        return 0
+    print(f"== {CONFIG['title']} ==")
+    print("SIMULASI OFFLINE — bukan VM nyata. Ketik 'help' untuk perintah.")
+    while True:
+        try:
+            line = input(f"{sim._user()}@target:{sim.cwd}$ ")
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+        result = sim._exec_line(line)
+        if result == "__EXIT__":
+            return 0
+        if result:
+            print(result)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

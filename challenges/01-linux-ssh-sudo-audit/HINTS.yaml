@@ -1,0 +1,17 @@
+challenge_id: 01-linux-ssh-sudo-audit
+hints:
+- level: 1
+  title: Pahami kontrak baseline
+  body: Mulai dari baseline.md. Catat delapan kontrol C01–C08 beserta kriteria lulusnya sebelum melihat
+    konfigurasi.
+  cost: 10
+- level: 2
+  title: Periksa satu per satu
+  body: Bandingkan setiap baris konfigurasi dengan kontrolnya. Hanya kontrol yang tidak sesuai baseline
+    yang fragmen tokennya boleh dipakai; abaikan pengecoh.
+  cost: 15
+- level: 3
+  title: Lokasi temuan
+  body: Ada empat kontrol non-compliant di area SSH, sudoers, dan izin file. Gabungkan fragmen sesuai
+    urutan ID menaik, bukan urutan berkas.
+  cost: 20

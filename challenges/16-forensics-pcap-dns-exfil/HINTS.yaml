@@ -1,0 +1,17 @@
+challenge_id: 16-forensics-pcap-dns-exfil
+hints:
+- level: 1
+  title: Lihat semua query
+  body: capture.pcap hanya berisi DNS query dari satu host. Kebanyakan normal; cari nama domain yang berulang
+    dengan label panjang.
+  cost: 20
+- level: 2
+  title: Pola subdomain
+  body: Query ke exfil.lab.invalid memiliki label pertama p01..p0N dan label kedua berupa potongan base32.
+    Label pNN menunjukkan urutan.
+  cost: 30
+- level: 3
+  title: Rekonstruksi
+  body: Kumpulkan label kedua dari query berakhiran exfil.lab.invalid, urutkan berdasarkan pNN, gabungkan,
+    decode base32 (tambahkan padding '=' bila perlu), lalu baca LKS{...}.
+  cost: 40

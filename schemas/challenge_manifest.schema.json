@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://belajar-memasak-lks.local/schemas/challenge_manifest.schema.json",
+  "title": "Challenge Manifest",
+  "description": "Kontrak metadata server-side untuk satu challenge. Manifest TIDAK boleh memuat flag, digest, atau walkthrough; field flag hanya berisi format dan penjelasan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "day",
+    "slug",
+    "title",
+    "subtitle",
+    "category",
+    "domain",
+    "difficulty",
+    "estimated_minutes",
+    "base_points",
+    "skills",
+    "prerequisites",
+    "objectives",
+    "success_criteria",
+    "deliverables",
+    "mitigations",
+    "reflection_questions",
+    "tags",
+    "safe_scope",
+    "runtime",
+    "lab",
+    "flag",
+    "hints_file",
+    "brief_file",
+    "walkthrough_file",
+    "debrief_file"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "day": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "title": { "type": "string", "minLength": 4, "maxLength": 90 },
+    "subtitle": { "type": "string", "minLength": 8, "maxLength": 180 },
+    "category": {
+      "type": "string",
+      "enum": [
+        "hardening",
+        "web",
+        "crypto",
+        "forensics",
+        "binary_exploitation",
+        "reverse_engineering",
+        "defensive",
+        "boot2root",
+        "misc"
+      ]
+    },
+    "domain": { "type": "string", "minLength": 3, "maxLength": 60 },
+    "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+    "estimated_minutes": { "type": "integer", "minimum": 20, "maximum": 240 },
+    "base_points": { "type": "integer", "minimum": 50, "maximum": 1000 },
+    "skills": {
+      "type": "array",
+      "minLength": 1,
+      "items": { "type": "string", "minLength": 2, "maxLength": 80 },
+      "uniqueItems": true
+    },
+    "prerequisites": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 2, "maxLength": 120 }
+    },
+    "objectives": {
+      "type": "array",
+      "minLength": 2,
+      "items": { "type": "string", "minLength": 10, "maxLength": 240 }
+    },
+    "success_criteria": {
+      "type": "array",
+      "minLength": 1,
+      "items": { "type": "string", "minLength": 8, "maxLength": 240 }
+    },
+    "deliverables": {
+      "type": "array",
+      "minLength": 1,
+      "items": { "type": "string", "minLength": 4, "maxLength": 200 }
+    },
+    "mitigations": {
+      "type": "array",
+      "minLength": 2,
+      "items": { "type": "string", "minLength": 8, "maxLength": 240 }
+    },
+    "reflection_questions": {
+      "type": "array",
+      "minLength": 2,
+      "items": { "type": "string", "minLength": 8, "maxLength": 240 }
+    },
+    "tags": {
+      "type": "array",
+      "minLength": 1,
+      "items": { "type": "string", "minLength": 2, "maxLength": 40 },
+      "uniqueItems": true
+    },
+    "safe_scope": { "type": "string", "minLength": 20, "maxLength": 400 },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "isolation",
+        "needs_docker",
+        "vm_required",
+        "vm_optional",
+        "exposure",
+        "service",
+        "health",
+        "binary_name",
+        "simulator"
+      ],
+      "properties": {
+        "type": { "type": "string", "enum": ["artifact", "service", "binary", "guided"] },
+        "isolation": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "needs_docker": { "type": "boolean", "const": false },
+        "vm_required": { "type": "boolean" },
+        "vm_optional": { "type": "boolean" },
+        "exposure": { "type": "string", "enum": ["none", "http", "tcp"] },
+        "service": { "type": ["string", "null"] },
+        "health": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["type", "path"],
+          "properties": {
+            "type": { "type": "string", "enum": ["http", "tcp"] },
+            "path": { "type": "string" }
+          }
+        },
+        "binary_name": { "type": ["string", "null"] },
+        "simulator": { "type": ["string", "null"] }
+      }
+    },
+    "lab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["files", "notes"],
+      "properties": {
+        "files": {
+          "type": "array",
+          "minLength": 1,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+          "uniqueItems": true
+        },
+        "notes": { "type": "string", "minLength": 10, "maxLength": 400 }
+      }
+    },
+    "flag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "description"],
+      "properties": {
+        "format": { "type": "string", "const": "LKS{...}" },
+        "description": { "type": "string", "minLength": 8, "maxLength": 240 }
+      }
+    },
+    "enrichment": { "type": "string", "minLength": 10, "maxLength": 300 },
+    "hints_file": { "type": "string", "const": "HINTS.yaml" },
+    "brief_file": { "type": "string", "const": "PUBLIC_BRIEF.md" },
+    "walkthrough_file": { "type": "string", "const": "WALKTHROUGH.md" },
+    "debrief_file": { "type": "string", "const": "DEBRIEF.md" }
+  }
+}

@@ -1,0 +1,65 @@
+id: 07-web-ssti-preview
+day: 7
+slug: web-ssti-preview
+title: SSTI Preview Invoice
+subtitle: Salah satu fitur preview merender template pengguna tanpa sandbox—manfaatkan untuk membaca environment.
+category: web
+domain: Offensive Web
+difficulty: medium
+estimated_minutes: 40
+base_points: 200
+skills:
+- SSTI
+- Jinja2 exploitation
+- Eksplorasi API
+prerequisites:
+- Dasar template engine
+- Python/HTTP
+objectives:
+- Konfirmasi evaluasi template dengan ekspresi aritmetika.
+- Bangun payload Jinja2 untuk mengakses objek globals dan membaca environment proses.
+success_criteria:
+- Flag LKS{...} dari environment layanan terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Jangan merender template dari input pengguna; gunakan sandbox Jinja2 (SandboxedEnvironment) dan allowlist
+  variabel.
+- Pisahkan logika presentasi dari data pengguna; gunakan escaping dan linter template.
+- Jalankan layanan dengan least privilege dan jangan menaruh rahasia di environment proses.
+reflection_questions:
+- Mengapa footer preview yang menerima template pengguna berisiko meski tidak ada upload file?
+- Bagaimana sandbox Jinja2 membatasi akses ke objek Python?
+tags:
+- web
+- ssti
+- jinja2
+- flask
+safe_scope: Hanya layanan lab loopback dengan environment sintetis. Jangan mengeksekusi perintah sistem
+  di luar pembacaan nilai lab.
+runtime:
+  type: service
+  isolation: Layanan Python/Flask bind 127.0.0.1 pada port dinamis; proses anak punya PGID sendiri.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: http
+  service: web_ssti/server.py
+  health:
+    type: http
+    path: /healthz
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - README.txt
+  notes: Layanan Flask lokal merender string Jinja2 dari field template. Flag tersedia di environment
+    proses sebagai LAB_FLAG.
+flag:
+  format: LKS{...}
+  description: Nilai environment LAB_FLAG pada proses layanan, diperoleh lewat eksekusi template Jinja2.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

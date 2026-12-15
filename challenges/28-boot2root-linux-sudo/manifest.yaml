@@ -1,0 +1,66 @@
+id: 28-boot2root-linux-sudo
+day: 28
+slug: boot2root-linux-sudo
+title: 'Boot2Root Linux 2: Sudo Pager'
+subtitle: Simulasi offline penyalahgunaan sudo NOPASSWD pada pager less.
+category: boot2root
+domain: Boot2Root
+difficulty: easy
+estimated_minutes: 30
+base_points: 100
+skills:
+- Enumerasi sudo
+- Privilege escalation Linux
+- Sudoers misconfiguration
+prerequisites:
+- Dasar perintah Linux
+- Konsep sudo
+objectives:
+- Enumerasi hak sudo user player di simulator.
+- Manfaatkan program yang diizinkan sudo untuk membaca flag root.
+success_criteria:
+- Flag LKS{...} yang ditampilkan saat membaca /root/flag.txt lewat sudo di simulator terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Hindari NOPASSWD untuk program serbaguna seperti less, vim, find, atau interpreter; batasi argumen spesifik
+  bila terpaksa.
+- Gunakan prinsip least privilege dan tinjau aturan sudoers secara berkala dengan visudo.
+- Monitor penggunaan sudo dan alarmi eksekusi yang tidak lazim.
+reflection_questions:
+- Mengapa less sebagai root berbahaya meski hanya dimaksudkan untuk membaca file log?
+- Bagaimana aturan sudoers yang lebih aman untuk kebutuhan membaca file tertentu?
+tags:
+- boot2root
+- linux
+- sudo
+- privilege-escalation
+- simulasi
+safe_scope: Simulator Python offline deterministik di workspace lab; bukan VM dan tidak mengubah sudoers
+  host. Panduan VM opsional tidak dijalankan platform.
+runtime:
+  type: guided
+  isolation: Simulator Python offline deterministik; tidak mengakses sistem nyata atau jaringan.
+  needs_docker: false
+  vm_required: false
+  vm_optional: true
+  exposure: none
+  service: null
+  health: null
+  binary_name: null
+  simulator: boot2root_sim.py
+lab:
+  files:
+  - boot2root_sim.py
+  - README_GUIDED.md
+  - VM_GUIDE.md
+  notes: Simulasi offline jujur (bukan VM nyata). User player memiliki sudo NOPASSWD untuk /usr/bin/less
+    sehingga dapat membaca /root/flag.txt sebagai root.
+flag:
+  format: LKS{...}
+  description: Isi /root/flag.txt yang dibaca melalui perintah sudo less di simulator.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md

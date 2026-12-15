@@ -1,0 +1,68 @@
+id: 10-web-jwt-weak-secret
+day: 10
+slug: web-jwt-weak-secret
+title: JWT HS256 dengan Secret Lemah
+subtitle: Crack secret HMAC dari wordlist lalu palsukan klaim role admin.
+category: web
+domain: Offensive Web
+difficulty: medium
+estimated_minutes: 40
+base_points: 200
+skills:
+- Analisis JWT
+- Offline HMAC cracking
+- Token forgery
+prerequisites:
+- Dasar base64url & HMAC
+- Python atau tool JWT
+objectives:
+- Dekode JWT dan pahami klaim yang menentukan otorisasi.
+- Temukan secret HS256 dari wordlist secara offline, lalu tanda tangani ulang token dengan role admin.
+success_criteria:
+- Flag LKS{...} dari /api/admin dengan token palsu yang valid terverifikasi backend.
+deliverables:
+- Flag LKS{...} yang terverifikasi backend
+- Jawaban refleksi singkat pada bagian debrief
+mitigations:
+- Gunakan secret HS256 acak minimal 256 bit dari secret manager, bukan kata dari kamus.
+- Pertimbangkan algoritma asimetris (RS256/EdDSA) dan rotasi kunci berkala.
+- Validasi iss/aud/exp dan terapkan otorisasi di server berdasarkan klaim yang terverifikasi.
+reflection_questions:
+- Mengapa serangan ini bisa dilakukan sepenuhnya offline tanpa membanjiri server?
+- Apa bedanya mengubah payload tanpa tanda tangan ulang dengan memalsukan tanda tangan dengan secret yang
+  benar?
+tags:
+- web
+- jwt
+- hmac
+- wordlist
+- flask
+safe_scope: Hanya layanan lab loopback ini. Secret dan wordlist sengaja lemah untuk latihan; jangan memakai
+  kata sandi serupa di sistem nyata.
+runtime:
+  type: service
+  isolation: Layanan Python/Flask bind 127.0.0.1 pada port dinamis; proses anak punya PGID sendiri.
+  needs_docker: false
+  vm_required: false
+  vm_optional: false
+  exposure: http
+  service: web_jwt/server.py
+  health:
+    type: http
+    path: /healthz
+  binary_name: null
+  simulator: null
+lab:
+  files:
+  - README.txt
+  - wordlist.txt
+  notes: Layanan API dengan login siswa/siswa123 menghasilkan JWT HS256 role user. Endpoint /api/admin
+    membutuhkan role admin. wordlist.txt berisi kandidat secret.
+flag:
+  format: LKS{...}
+  description: Flag pada respons /api/admin setelah token HS256 dipalsukan dengan role admin memakai secret
+    dari wordlist.
+hints_file: HINTS.yaml
+brief_file: PUBLIC_BRIEF.md
+walkthrough_file: WALKTHROUGH.md
+debrief_file: DEBRIEF.md
