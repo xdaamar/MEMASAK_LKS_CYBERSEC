@@ -112,6 +112,14 @@ class LabManager:
         except Exception:
             return None
 
+    @staticmethod
+    def _reap(pid: int) -> None:
+        """Reap child if it is our direct child, agar tidak menjadi zombie."""
+        try:
+            os.waitpid(pid, os.WNOHANG)
+        except (ChildProcessError, OSError):
+            pass
+
     def _kill_verified(self, cid: str, record: dict[str, Any], service_rel: str | None, timeout: float = 5.0) -> bool:
         if not self._pid_matches(record, cid, service_rel):
             return False
@@ -120,9 +128,11 @@ class LabManager:
         try:
             os.killpg(pgid, signal.SIGTERM)
         except ProcessLookupError:
+            self._reap(pid)
             return True
         deadline = time.time() + timeout
         while time.time() < deadline:
+            self._reap(pid)
             try:
                 os.kill(pid, 0)
             except ProcessLookupError:
@@ -135,6 +145,16 @@ class LabManager:
                 os.killpg(pgid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
+        kill_deadline = time.time() + 2.0
+        while time.time() < kill_deadline:
+            self._reap(pid)
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                return True
+            except PermissionError:
+                return False
+            time.sleep(0.05)
         return True
 
     # ---------- build/workspace ----------
